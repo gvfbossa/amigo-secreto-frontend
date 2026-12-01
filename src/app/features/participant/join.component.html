@@ -1,0 +1,91 @@
+<section class="container page-section">
+  @if (loading()) {
+    <app-loading />
+  } @else {
+    @if (access(); as a) {
+      <div class="narrow-container">
+        <div class="center-heading">
+          <div class="success-emblem"><app-icon name="check" [size]="32" /></div>
+          <span class="eyebrow">Você faz parte da missão</span>
+          <h1>Participação confirmada!</h1>
+          <p>Agora é só guardar seu acesso e esperar a surpresa.</p>
+        </div>
+        <div appCard class="card">
+          <app-private-access [token]="a.token" [name]="a.participant.name" />
+        </div>
+      </div>
+    } @else if (group(); as g) {
+      <div class="join-layout">
+        <div class="event-intro">
+          <span class="status-badge" [class.drawn]="g.status === 'DRAWN'">{{
+            g.status === 'OPEN' ? 'Inscrições abertas' : 'Sorteio realizado'
+          }}</span><span class="eyebrow">Você recebeu uma missão especial</span>
+          <h1>{{ g.name }}</h1>
+          @if (g.description) {
+            <p class="preserve-lines">{{ g.description }}</p>
+          }
+          <app-event-details [group]="g" />
+          <p class="small muted">
+            {{ g.participantCount }}
+            {{ g.participantCount === 1 ? 'participante confirmado' : 'participantes confirmados' }}
+          </p>
+          <a class="text-button" [routerLink]="['/grupos', g.id, 'admin', 'entrar']"
+            ><app-icon name="settings" [size]="16" />Sou o organizador</a
+          >
+        </div>
+        <div appCard class="card form-card">
+          <app-notice [message]="error()" />
+          @if (g.status === 'OPEN' && g.participantCount < 200) {
+            <div class="form-heading">
+              <span class="mini-icon"><app-icon name="gift" /></span>
+              <div>
+                <h2>Entre na brincadeira</h2>
+                <p>Sua missão é surpreender.</p>
+              </div>
+            </div>
+            <p class="small muted">Campos com * são obrigatórios.</p>
+            <form [formGroup]="form" (ngSubmit)="join()" novalidate>
+              <fieldset [disabled]="busy()"><app-participant-fields [form]="form" /></fieldset>
+              <button appButton class="btn btn-primary w-full" type="submit" [disabled]="busy()">
+                @if (busy()) {
+                  <span class="spinner"></span>Confirmando…
+                } @else {
+                  <app-icon name="sparkles" />Aceitar minha missão
+                }
+              </button>
+              <p class="form-caption">
+                <app-icon name="key" [size]="15" />Você receberá uma chave pessoal. Guarde-a.
+              </p>
+            </form>
+          } @else {
+            <app-empty-state
+              [title]="
+                g.status === 'DRAWN' ? 'Os segredos já foram sorteados' : 'A turma está completa'
+              "
+              [message]="
+                g.status === 'DRAWN'
+                  ? 'As inscrições estão encerradas. Já participou? Use a chave privada recebida na inscrição.'
+                  : 'Este grupo chegou ao limite de 200 participantes.'
+              "
+              ><a appButton class="btn btn-primary" routerLink="/meu-segredo"
+                >Acessar meu segredo</a
+              ></app-empty-state
+            >
+          }
+        </div>
+      </div>
+    } @else {
+      <div class="error-page">
+        <app-icon name="alert" [size]="48" />
+        <h1>Não encontramos sua missão</h1>
+        <app-notice [message]="error()" /><button
+          appButton
+          class="btn btn-secondary"
+          (click)="load()"
+        >
+          Tentar novamente</button
+        ><a class="text-link" routerLink="/">Voltar ao início</a>
+      </div>
+    }
+  }
+</section>

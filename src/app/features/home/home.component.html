@@ -1,0 +1,107 @@
+<section class="home-hero container">
+  <div class="hero-copy">
+    <div class="edition-pill">
+      <app-icon name="snow" [size]="16" />{{ product.edition }}<span class="pill-divider"></span>Um
+      encontro, muitos segredos
+    </div>
+    <h1>Uma tradição,<br /><em>mil surpresas.</em></h1>
+    <p class="hero-description">
+      Reúna quem você ama. Deixe o sorteio com a gente.<br class="desktop-break" />
+      E transforme um pequeno segredo em uma grande lembrança.
+    </p>
+    <div class="hero-actions">
+      <a appButton class="btn btn-primary btn-lg" routerLink="/criar-grupo"
+        ><app-icon name="gift" />Criar meu grupo</a
+      ><a class="text-link" href="#como-funciona"
+        >Como funciona<app-icon name="chevron" [size]="16"
+      /></a>
+    </div>
+    <p class="hero-note">
+      <app-icon name="shield" [size]="16" />Sem contas. Sem complicação. Só a magia do Natal.
+    </p>
+  </div>
+  <div class="hero-art">
+    <div class="art-label"><span class="tiny-star">✦</span> DEPARTAMENTO DE SURPRESAS</div>
+    <img
+      class="mascot"
+      src="/themes/christmas/noel-agent.svg"
+      width="560"
+      height="570"
+      alt="Papai Noel de óculos escuros e sua rena em uma missão de Natal"
+      fetchpriority="high"
+    />
+    <div class="mission-stamp">
+      <app-icon name="lock" [size]="19" /><span
+        >MISSÃO NATAL<strong>O segredo faz parte<br />da diversão.</strong></span
+      >
+    </div>
+    <div class="handwritten">Sua missão é surpreender.</div>
+  </div>
+</section>
+<section class="benefit-strip container" aria-label="Por que criar seu grupo aqui">
+  <div>
+    <app-icon name="users" /><span
+      >Para amigos, família<br /><strong>e quem faz parte da sua vida.</strong></span
+    >
+  </div>
+  <div>
+    <app-icon name="lock" /><span
+      >Cada um com seu acesso.<br /><strong>Cada surpresa no seu tempo.</strong></span
+    >
+  </div>
+  <div>
+    <app-icon name="sparkles" /><span
+      >Você cuida do presente.<br /><strong>A gente cuida do sorteio.</strong></span
+    >
+  </div>
+</section>
+<section id="como-funciona" class="how-section container">
+  <div class="section-heading">
+    <span class="eyebrow">A próxima boa lembrança começa aqui</span>
+    <h2>Um pouco de mistério.<br />Um jeito simples de reunir.</h2>
+    <p>Do primeiro convite à surpresa final, tudo em poucos passos.</p>
+  </div>
+  <div class="steps-grid">
+    <article class="step-card">
+      <div class="step-icon"><app-icon name="gift" [size]="26" /></div>
+      <h3>Crie o seu grupo</h3>
+      <p>
+        Escolha o nome, combine a data e o valor do presente. Dê o primeiro passo para um encontro
+        especial.
+      </p>
+      <span class="step-footnote">Um Natal com a sua turma</span>
+    </article>
+    <article class="step-card">
+      <div class="step-icon"><app-icon name="share" [size]="26" /></div>
+      <h3>Espalhe o convite</h3>
+      <p>
+        Compartilhe o link do grupo. Cada pessoa entra, deixa suas dicas de presente e guarda uma
+        chave pessoal.
+      </p>
+      <span class="step-footnote">Um convite que aproxima</span>
+    </article>
+    <article class="step-card">
+      <div class="step-icon"><app-icon name="wand" [size]="26" /></div>
+      <h3>Deixe a surpresa acontecer</h3>
+      <p>
+        Com a turma reunida, realize o sorteio. Cada participante revela seu amigo secreto na
+        própria área.
+      </p>
+      <span class="step-footnote">Um segredo para guardar</span>
+    </article>
+  </div>
+</section>
+<section class="invite-help container">
+  <div class="help-icon"><app-icon name="key" [size]="30" /></div>
+  <div>
+    <span class="eyebrow">Já faz parte da missão?</span>
+    <h2>Recebeu um convite?</h2>
+    <p>
+      Abra o link enviado pelo organizador para entrar no grupo.<br />Já se inscreveu? Use sua chave
+      privada para consultar seu segredo.
+    </p>
+  </div>
+  <a appButton class="btn btn-secondary" routerLink="/meu-segredo"
+    ><app-icon name="lock" />Acessar meu segredo</a
+  >
+</section>

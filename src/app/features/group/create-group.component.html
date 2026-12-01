@@ -1,0 +1,95 @@
+@if (created(); as group) {
+  <section class="container page-section success-page">
+    <div class="success-emblem"><app-icon name="check" [size]="36" /></div>
+    <span class="eyebrow">Primeira missão concluída</span>
+    <h1>Seu grupo está pronto!</h1>
+    <p class="page-lead">{{ group.name }} já tem um lugar reservado na magia do Natal.</p>
+    <div appCard class="card"><app-invite [groupId]="group.id" [groupName]="group.name" /></div>
+    <div appCard class="card subtle-card">
+      <app-icon name="shield" />
+      <div>
+        <h3>Agora você é o organizador</h3>
+        <p>
+          Guarde o endereço administrativo e a senha que você escolheu. Use-os para gerenciar o
+          grupo e realizar o sorteio.
+        </p>
+        <a appButton class="btn btn-primary" [routerLink]="['/grupos', group.id, 'admin', 'entrar']"
+          >Acessar área administrativa</a
+        >
+      </div>
+    </div>
+  </section>
+} @else {
+  <section class="container page-section create-layout">
+    <aside class="page-aside">
+      <a class="back-link" routerLink="/">Início / Criar grupo</a
+      ><span class="eyebrow">Uma boa surpresa começa com você</span>
+      <h1>Vamos reunir<br /><em>sua turma?</em></h1>
+      <p>Um nome especial, uma data para celebrar e as pessoas certas. O resto vira história.</p>
+      <img
+        src="/themes/christmas/noel-agent.svg"
+        width="360"
+        height="366"
+        alt="Noel e sua rena prontos para organizar as surpresas"
+      />
+      <div class="aside-note">
+        <app-icon name="lock" />
+        <p>
+          A senha é só sua. Cada participante terá uma chave individual para descobrir o próprio
+          amigo secreto.
+        </p>
+      </div>
+    </aside>
+    <div appCard class="card form-card">
+      <div class="form-heading">
+        <span class="mini-icon"><app-icon name="gift" /></span>
+        <div>
+          <h2>Crie seu grupo</h2>
+          <p>Vamos preparar o encontro.</p>
+        </div>
+      </div>
+      <p class="small muted">Campos com * são obrigatórios.</p>
+      <app-notice [message]="error()" />
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <fieldset [disabled]="busy()">
+          <app-event-fields [form]="form" />
+          <div class="field password-section">
+            <label for="admin-password">Senha administrativa <span>*</span></label>
+            <div class="password-input">
+              <input
+                id="admin-password"
+                [formControl]="password"
+                [type]="visible() ? 'text' : 'password'"
+                autocomplete="new-password"
+                maxlength="72"
+                placeholder="Escolha uma senha para o grupo"
+                aria-describedby="password-hint"
+              /><button
+                type="button"
+                class="icon-button"
+                [attr.aria-label]="visible() ? 'Ocultar senha' : 'Mostrar senha'"
+                (click)="visible.set(!visible())"
+              >
+                <app-icon [name]="visible() ? 'eyeOff' : 'eye'" />
+              </button>
+            </div>
+            <small id="password-hint" class="muted"
+              >10 a 72 caracteres. Use letras sem acento, números, símbolos ou espaços. Guarde esta
+              senha: não há recuperação.</small
+            ><app-field-error [control]="password" />
+          </div>
+        </fieldset>
+        <button appButton class="btn btn-primary w-full" type="submit" [disabled]="busy()">
+          @if (busy()) {
+            <span class="spinner"></span> Criando seu grupo…
+          } @else {
+            <app-icon name="sparkles" />Criar meu grupo
+          }
+        </button>
+        <p class="form-caption">
+          <app-icon name="shield" [size]="15" />O grupo é gratuito e não precisa de conta.
+        </p>
+      </form>
+    </div>
+  </section>
+}

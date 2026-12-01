@@ -1,0 +1,370 @@
+<section class="container page-section dashboard-page">
+  <div class="dashboard-topline">
+    <span class="eyebrow"><app-icon name="shield" [size]="16" />Área do organizador</span
+    ><button class="text-button" [disabled]="busy()" (click)="logout()">
+      <app-icon name="logout" [size]="17" />Sair da administração
+    </button>
+  </div>
+  @if (loading()) {
+    <app-loading />
+  } @else {
+    <app-notice [message]="error()" /><app-notice [message]="success()" kind="success" />
+    @if (group(); as g) {
+      <div class="dashboard-title">
+        <div>
+          <span class="status-badge" [class.drawn]="!isOpen">{{
+            isOpen ? 'Inscrições abertas' : 'Sorteio realizado'
+          }}</span>
+          <h1>{{ g.name }}</h1>
+          <p>Você prepara o encontro. A gente guarda os segredos.</p>
+        </div>
+        <button appButton class="btn btn-secondary btn-sm" [disabled]="busy()" (click)="load()">
+          <app-icon name="refresh" [size]="17" />Atualizar dados
+        </button>
+      </div>
+      <div class="dashboard-grid">
+        <div class="dashboard-main">
+          <section appCard class="card">
+            <div class="card-heading">
+              <h2><app-icon name="calendar" />Nosso encontro</h2>
+              <button class="text-button" [disabled]="busy() || stale()" (click)="open('edit')">
+                <app-icon name="settings" [size]="16" />Editar
+              </button>
+            </div>
+            <app-event-details [group]="g" />
+            @if (g.description) {
+              <p class="preserve-lines muted">{{ g.description }}</p>
+            }
+          </section>
+          <section appCard class="card participants-card">
+            <div class="card-heading">
+              <h2>
+                <app-icon name="users" />Participantes
+                <span class="count-badge">{{ participants().length }}</span>
+              </h2>
+              @if (isOpen) {
+                <button
+                  appButton
+                  class="btn btn-primary btn-sm"
+                  [disabled]="busy() || stale() || participants().length >= 200"
+                  (click)="open('add')"
+                >
+                  <app-icon name="plus" [size]="16" />Adicionar
+                </button>
+              }
+            </div>
+            @if (!participants().length) {
+              <app-empty-state
+                icon="users"
+                title="A turma ainda está chegando"
+                message="Compartilhe o convite ou adicione alguém por aqui. São necessárias pelo menos 3 pessoas para sortear."
+              />
+            } @else {
+              <ul class="participant-list">
+                @for (p of participants(); track p.id) {
+                  <li>
+                    <span class="avatar">{{ p.name.slice(0, 1).toUpperCase() }}</span>
+                    <div class="participant-info">
+                      <strong
+                        >{{ p.name }} <small>#{{ p.id }}</small></strong
+                      >
+                      <p class="preserve-lines">
+                        {{ p.giftSuggestions || 'Nenhuma sugestão de presente informada.' }}
+                      </p>
+                    </div>
+                    @if (isOpen) {
+                      <div class="participant-actions">
+                        <button
+                          class="icon-button"
+                          [attr.aria-label]="'Reemitir acesso de ' + p.name + ' #' + p.id"
+                          title="Reemitir acesso"
+                          [disabled]="busy() || stale()"
+                          (click)="open('rotate', p)"
+                        >
+                          <app-icon name="key" [size]="18" /></button
+                        ><button
+                          class="icon-button danger-text"
+                          [attr.aria-label]="'Remover ' + p.name + ' #' + p.id"
+                          title="Remover participante"
+                          [disabled]="busy() || stale()"
+                          (click)="open('remove', p)"
+                        >
+                          <app-icon name="trash" [size]="18" />
+                        </button>
+                      </div>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+          <section appCard class="card">
+            <div class="card-heading">
+              <h2><app-icon name="ban" />Restrições do sorteio</h2>
+              <span class="count-badge">{{ restrictions().length }}</span>
+            </div>
+            <p class="muted small">
+              Defina quem não pode tirar quem. Cada restrição vale em apenas uma direção. Ninguém
+              tira a si mesmo.
+            </p>
+            @if (isOpen) {
+              <form
+                class="restriction-form"
+                [formGroup]="restrictionForm"
+                (ngSubmit)="addRestriction()"
+                novalidate
+              >
+                <div class="field">
+                  <label for="restriction-source">Esta pessoa</label
+                  ><select
+                    id="restriction-source"
+                    formControlName="sourceId"
+                    [attr.aria-invalid]="
+                      restrictionForm.controls.sourceId.touched &&
+                      restrictionForm.controls.sourceId.invalid
+                    "
+                  >
+                    <option [ngValue]="0">Selecione…</option>
+                    @for (p of participants(); track p.id) {
+                      <option [ngValue]="p.id">{{ p.name }} · #{{ p.id }}</option>
+                    }
+                  </select>
+                </div>
+                <span class="restriction-connector">não pode tirar</span>
+                <div class="field">
+                  <label for="restriction-target">Esta outra pessoa</label
+                  ><select
+                    id="restriction-target"
+                    formControlName="targetId"
+                    [attr.aria-invalid]="
+                      restrictionForm.controls.targetId.touched &&
+                      restrictionForm.controls.targetId.invalid
+                    "
+                  >
+                    <option [ngValue]="0">Selecione…</option>
+                    @for (p of participants(); track p.id) {
+                      <option
+                        [ngValue]="p.id"
+                        [disabled]="p.id === restrictionForm.controls.sourceId.value"
+                      >
+                        {{ p.name }} · #{{ p.id }}
+                      </option>
+                    }
+                  </select>
+                </div>
+                <button
+                  appButton
+                  class="btn btn-secondary btn-sm"
+                  type="submit"
+                  [disabled]="busy() || stale() || participants().length < 2"
+                >
+                  <app-icon name="plus" [size]="17" />Adicionar
+                </button>
+              </form>
+              @if (restrictionForm.touched && restrictionForm.invalid) {
+                <p class="field-error" role="alert">
+                  Selecione as duas pessoas para adicionar a restrição.
+                </p>
+              }
+            }
+            @if (!restrictions().length) {
+              <p class="empty-inline">Nenhuma restrição cadastrada.</p>
+            } @else {
+              <ul class="restriction-list">
+                @for (r of restrictions(); track r.id) {
+                  <li>
+                    <p>
+                      <strong>{{ name(r.sourceId) }}</strong> <small>#{{ r.sourceId }}</small> não
+                      pode tirar <strong>{{ name(r.targetId) }}</strong>
+                      <small>#{{ r.targetId }}</small
+                      >.
+                    </p>
+                    @if (isOpen) {
+                      <button
+                        class="icon-button"
+                        [attr.aria-label]="'Remover restrição ' + r.id"
+                        [disabled]="busy() || stale()"
+                        (click)="open('restriction-remove', undefined, r)"
+                      >
+                        <app-icon name="x" [size]="18" />
+                      </button>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+        </div>
+        <aside class="dashboard-aside">
+          <section appCard class="card invite-card">
+            <app-invite [groupId]="g.id" [groupName]="g.name" />
+          </section>
+          <section appCard class="card draw-card" [class.drawn-card]="!isOpen">
+            <span class="round-icon"
+              ><app-icon [name]="isOpen ? 'wand' : 'party'" [size]="27"
+            /></span>
+            <h2>{{ isOpen ? 'Turma reunida?' : 'A missão está definida!' }}</h2>
+            @if (isOpen) {
+              <p>Quando todos estiverem aqui, é hora de deixar a surpresa acontecer.</p>
+              <p class="small muted">
+                {{ participants().length }} de pelo menos 3 participantes.<br />O sorteio é
+                definitivo e não pode ser repetido.
+              </p>
+              <button
+                appButton
+                class="btn btn-primary w-full"
+                [disabled]="busy() || stale() || participants().length < 3"
+                (click)="open('draw')"
+              >
+                <app-icon name="sparkles" />Realizar sorteio
+              </button>
+            } @else {
+              <p>Avise os participantes: o resultado já está disponível na área individual.</p>
+              <p class="small muted">
+                Cada pessoa usa sua própria chave. Participantes, restrições e chaves não podem mais
+                ser alterados. Os detalhes do evento continuam editáveis.
+              </p>
+            }
+          </section>
+          <p class="privacy-note">
+            <app-icon name="shield" [size]="17" />O painel nunca exibe os pares sorteados. Cada
+            participante consulta seu próprio resultado.
+          </p>
+          <a class="text-button" [routerLink]="['/grupos', g.id]">Ver página pública do grupo</a>
+        </aside>
+      </div>
+    } @else {
+      <div class="error-page">
+        <h1>Não foi possível abrir o painel</h1>
+        <button appButton class="btn btn-primary" (click)="load()">Tentar novamente</button>
+      </div>
+    }
+  }
+</section>
+@if (dialog()) {
+  <app-modal [title]="dialogTitle" [busy]="busy()" (closed)="close()"
+    ><app-notice [message]="modalError()" />
+    @switch (dialog()) {
+      @case ('edit') {
+        <p class="muted small">
+          A edição dos detalhes é permitida também após o sorteio. Os pares permanecem os mesmos.
+        </p>
+        <form [formGroup]="editForm" (ngSubmit)="saveEvent()" novalidate>
+          <fieldset [disabled]="busy()"><app-event-fields [form]="editForm" /></fieldset>
+          <div class="dialog-actions">
+            <button
+              appButton
+              class="btn btn-secondary"
+              type="button"
+              [disabled]="busy()"
+              (click)="close()"
+            >
+              Cancelar</button
+            ><button appButton class="btn btn-primary" type="submit" [disabled]="busy()">
+              {{ busy() ? 'Salvando…' : 'Salvar alterações' }}
+            </button>
+          </div>
+        </form>
+      }
+      @case ('add') {
+        <p class="muted">Ao concluir, entregue o acesso somente à pessoa adicionada.</p>
+        <form [formGroup]="participantForm" (ngSubmit)="addParticipant()" novalidate>
+          <fieldset [disabled]="busy()">
+            <app-participant-fields [form]="participantForm" />
+          </fieldset>
+          <div class="dialog-actions">
+            <button
+              appButton
+              class="btn btn-secondary"
+              type="button"
+              [disabled]="busy()"
+              (click)="close()"
+            >
+              Cancelar</button
+            ><button appButton class="btn btn-primary" type="submit" [disabled]="busy()">
+              {{ busy() ? 'Adicionando…' : 'Adicionar participante' }}
+            </button>
+          </div>
+        </form>
+      }
+      @case ('access') {
+        <app-private-access [token]="privateToken" [name]="privateName" [admin]="true" /><button
+          appButton
+          class="btn btn-secondary w-full"
+          type="button"
+          (click)="close()"
+        >
+          Já guardei o acesso · Fechar
+        </button>
+      }
+      @default {
+        @if (dialog() === 'remove') {
+          <p>
+            Remover <strong>{{ selectedParticipant?.name }}</strong> do grupo?
+          </p>
+          <p class="muted">
+            O acesso privado dessa pessoa será invalidado e todas as restrições relacionadas serão
+            removidas.
+          </p>
+        } @else if (dialog() === 'rotate') {
+          <p>
+            Emitir uma nova chave para <strong>{{ selectedParticipant?.name }}</strong>?
+          </p>
+          <p class="muted">
+            A chave anterior deixará de funcionar imediatamente. Entregue a nova chave em
+            particular.
+          </p>
+        } @else if (dialog() === 'restriction-remove') {
+          <p>
+            A proibição selecionada será removida. A restrição na direção inversa, se existir,
+            permanece.
+          </p>
+        } @else if (dialog() === 'draw') {
+          <div class="draw-confirm-icon"><app-icon name="sparkles" [size]="40" /></div>
+          <p>
+            <strong
+              >{{ participants().length }} participantes e
+              {{ restrictions().length }} restrições.</strong
+            >
+          </p>
+          <p>
+            O sorteio é definitivo e não poderá ser realizado novamente. Depois dele, não será
+            possível adicionar ou remover participantes, reemitir chaves ou alterar restrições.
+          </p>
+          <p class="muted">
+            Os pares não serão mostrados aqui. Cada pessoa terá seu próprio segredo para revelar.
+          </p>
+        }
+        <div class="dialog-actions">
+          <button
+            appButton
+            class="btn btn-secondary"
+            type="button"
+            [disabled]="busy()"
+            (click)="close()"
+          >
+            Agora não</button
+          ><button
+            appButton
+            class="btn"
+            [class.btn-danger]="dialog() === 'remove'"
+            [class.btn-primary]="dialog() !== 'remove'"
+            type="button"
+            [disabled]="busy()"
+            (click)="confirm()"
+          >
+            {{
+              busy()
+                ? 'Aguarde…'
+                : dialog() === 'draw'
+                  ? 'Confirmar sorteio definitivo'
+                  : dialog() === 'rotate'
+                    ? 'Reemitir chave'
+                    : 'Confirmar remoção'
+            }}
+          </button>
+        </div>
+      }
+    }
+  </app-modal>
+}

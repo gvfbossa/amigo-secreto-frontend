@@ -1,0 +1,129 @@
+<section class="container page-section result-page">
+  @if (busy()) {
+    <app-loading />
+  } @else if (result(); as r) {
+    <div class="result-heading">
+      <span class="eyebrow">Uma tradição, mil surpresas</span>
+      <h1>{{ r.event.name }}</h1>
+      <p>A magia está nos pequenos segredos.</p>
+    </div>
+    <div class="result-layout">
+      <div class="secret-stage">
+        <span class="secret-label"
+          ><app-icon name="lock" [size]="15" />ÁREA INDIVIDUAL · SÓ PARA VOCÊ</span
+        ><app-gift [open]="revealed()" />
+        <div class="reveal-content" aria-live="polite">
+          @if (r.status === 'OPEN') {
+            <h2>A surpresa está a caminho.</h2>
+            <p>
+              O sorteio ainda não foi realizado.<br />Assim que o organizador sortear, seu segredo
+              estará aqui.
+            </p>
+            <button appButton class="btn btn-primary" type="button" (click)="load()">
+              <app-icon name="refresh" />Atualizar situação
+            </button>
+          } @else if (!revealed()) {
+            <h2>Quem será seu amigo secreto?</h2>
+            <p>Sua missão está guardada dentro deste presente.</p>
+            <button appButton class="btn btn-primary" type="button" (click)="reveal()">
+              <app-icon name="gift" />Revelar meu amigo secreto
+            </button>
+          } @else if (r.recipient; as recipient) {
+            <div class="recipient-reveal">
+              <span class="eyebrow">Sua missão foi definida</span>
+              <h2>
+                Você tirou:<br /><strong>{{ recipient.name }}!</strong>
+              </h2>
+              <p>Agora começa a missão secreta.</p>
+              @if (recipient.giftSuggestions) {
+                <div class="gift-suggestions">
+                  <app-icon name="gift" />
+                  <div>
+                    <h3>Algumas pistas para surpreender</h3>
+                    <p class="preserve-lines">{{ recipient.giftSuggestions }}</p>
+                  </div>
+                </div>
+              }
+            </div>
+            <button appButton class="btn btn-secondary" type="button" (click)="revealed.set(false)">
+              <app-icon name="eyeOff" />Fechar meu segredo
+            </button>
+          }
+        </div>
+        <p class="secret-caption">
+          <app-icon name="shield" [size]="14" />O segredo faz parte da diversão. Guarde-o com
+          carinho.
+        </p>
+      </div>
+      <aside class="result-aside">
+        <div appCard class="card countdown-card">
+          <span class="eyebrow">Contando os dias para celebrar</span>
+          <h2>O encontro vem aí.</h2>
+          <app-countdown [date]="r.event.eventDate" /><small class="muted"
+            >Até o início do dia do evento, no seu fuso local.</small
+          >
+        </div>
+        <div appCard class="card">
+          <h3>Os detalhes da nossa missão</h3>
+          <app-event-details [group]="r.event" />
+          @if (r.event.description) {
+            <p class="muted preserve-lines">{{ r.event.description }}</p>
+          }
+        </div>
+        <button type="button" class="text-button" (click)="changeAccess()">
+          <app-icon name="key" [size]="16" />Sair deste acesso
+        </button>
+      </aside>
+    </div>
+  } @else {
+    <div class="login-page">
+      <div class="center-heading">
+        <span class="round-icon"><app-icon name="key" [size]="30" /></span
+        ><span class="eyebrow">Seu pequeno grande segredo</span>
+        <h1>Uma chave.<br /><em>Uma surpresa.</em></h1>
+        <p>Use a chave privada que você recebeu ao entrar no grupo.</p>
+      </div>
+      <div appCard class="card form-card">
+        <app-notice [message]="error()" />
+        <form (submit)="$event.preventDefault(); submit()" novalidate>
+          <div class="field">
+            <label for="participant-key">Chave privada do participante</label>
+            <div class="password-input">
+              <input
+                id="participant-key"
+                [formControl]="key"
+                [type]="visible() ? 'text' : 'password'"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="Cole sua chave pessoal aqui"
+                maxlength="43"
+              /><button
+                class="icon-button"
+                type="button"
+                [attr.aria-label]="visible() ? 'Ocultar chave' : 'Mostrar chave'"
+                (click)="visible.set(!visible())"
+              >
+                <app-icon [name]="visible() ? 'eyeOff' : 'eye'" />
+              </button>
+            </div>
+            @if (key.touched && key.invalid) {
+              <small class="field-error" role="alert"
+                >Informe sua chave completa de 43 caracteres.</small
+              >
+            }
+          </div>
+          <button appButton class="btn btn-primary w-full" type="submit">
+            <app-icon name="lock" />Acessar meu segredo
+          </button>
+        </form>
+        <div class="help-note">
+          <h3>Perdeu sua chave?</h3>
+          <p>
+            Antes do sorteio, peça uma nova ao organizador, em particular. Após o sorteio, não há
+            recuperação. A senha administrativa é um acesso diferente.
+          </p>
+        </div>
+      </div>
+    </div>
+  }
+</section>

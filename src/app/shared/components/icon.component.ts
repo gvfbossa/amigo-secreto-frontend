@@ -1,0 +1,78 @@
+import { Component, Input } from '@angular/core';
+import {
+  LucideDynamicIcon,
+  LucideGift,
+  LucideSparkles,
+  LucideShieldCheck,
+  LucideUsers,
+  LucideCalendarDays,
+  LucideMapPin,
+  LucideWallet,
+  LucideLockKeyhole,
+  LucideCopy,
+  LucideCheck,
+  LucideEye,
+  LucideEyeOff,
+  LucidePlus,
+  LucideX,
+  LucideMenu,
+  LucideLogOut,
+  LucideTrash2,
+  LucideKeyRound,
+  LucideRefreshCw,
+  LucideShare2,
+  LucidePartyPopper,
+  LucideHeart,
+  LucideSnowflake,
+  LucideCircleAlert,
+  LucideCircleCheck,
+  LucideWandSparkles,
+  LucideSettings2,
+  LucideBan,
+  LucideChevronRight,
+} from '@lucide/angular';
+const icons = {
+  gift: LucideGift,
+  sparkles: LucideSparkles,
+  shield: LucideShieldCheck,
+  users: LucideUsers,
+  calendar: LucideCalendarDays,
+  pin: LucideMapPin,
+  wallet: LucideWallet,
+  lock: LucideLockKeyhole,
+  copy: LucideCopy,
+  check: LucideCheck,
+  eye: LucideEye,
+  eyeOff: LucideEyeOff,
+  plus: LucidePlus,
+  x: LucideX,
+  menu: LucideMenu,
+  logout: LucideLogOut,
+  trash: LucideTrash2,
+  key: LucideKeyRound,
+  refresh: LucideRefreshCw,
+  share: LucideShare2,
+  party: LucidePartyPopper,
+  heart: LucideHeart,
+  snow: LucideSnowflake,
+  alert: LucideCircleAlert,
+  success: LucideCircleCheck,
+  wand: LucideWandSparkles,
+  settings: LucideSettings2,
+  ban: LucideBan,
+  chevron: LucideChevronRight,
+};
+export type IconName = keyof typeof icons;
+@Component({
+  selector: 'app-icon',
+  standalone: true,
+  imports: [LucideDynamicIcon],
+  template:
+    '<svg [lucideIcon]="icons[name]" [size]="size" [strokeWidth]="1.7" aria-hidden="true"></svg>',
+  host: { 'aria-hidden': 'true' },
+})
+export class IconComponent {
+  @Input() name: IconName = 'gift';
+  @Input() size = 20;
+  readonly icons = icons;
+}
