@@ -3,7 +3,10 @@ import { CardComponent } from '../../shared/components/card.component';
 import { ButtonComponent } from '../../shared/components/button.component';
 import { Component, OnInit, OnDestroy, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { ReactiveFormsModule } from '@angular/forms';
+import { PhoneFieldComponent } from '../../shared/components/phone-field.component';
+import { optionalPhone } from '../../shared/utils/whatsapp';
+import { participantInput } from '../../shared/utils/forms';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { ApiService } from '../../core/services/api.service';
 import { Group, ParticipantAccess } from '../../core/models/api.models';
@@ -28,6 +31,7 @@ import { PrivateAccessComponent } from '../../shared/components/private-access.c
     NoticeComponent,
     LoadingComponent,
     ParticipantFieldsComponent,
+    PhoneFieldComponent,
     EventDetailsComponent,
     PrivateAccessComponent,
   ],
@@ -40,6 +44,8 @@ export class JoinComponent implements OnInit, OnDestroy {
   readonly busy = signal(false);
   readonly error = signal('');
   readonly form = participantForm();
+  readonly phone = new FormControl('', { nonNullable: true, validators: [optionalPhone] });
+  accessPhone = '';
   readonly id: string;
   constructor(
     private api: ApiService,
@@ -65,11 +71,14 @@ export class JoinComponent implements OnInit, OnDestroy {
   async join(): Promise<void> {
     if (this.busy()) return;
     this.form.markAllAsTouched();
-    if (this.form.invalid) return;
+    this.phone.markAsTouched();
+    if (this.form.invalid || this.phone.invalid) return;
     this.busy.set(true);
     this.error.set('');
     try {
-      this.access.set(await firstValueFrom(this.api.join(this.id, this.form.getRawValue())));
+      this.access.set(await firstValueFrom(this.api.join(this.id, participantInput(this.form))));
+      this.accessPhone = this.phone.value;
+      this.phone.reset();
       this.form.reset();
     } catch (e) {
       const message = errorMessage(e, this.form);
@@ -81,5 +90,7 @@ export class JoinComponent implements OnInit, OnDestroy {
   }
   ngOnDestroy(): void {
     this.access.set(null);
+    this.phone.reset();
+    this.accessPhone = '';
   }
 }

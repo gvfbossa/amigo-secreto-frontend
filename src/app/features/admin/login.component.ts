@@ -6,9 +6,10 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { ApiService } from '../../core/services/api.service';
+import { AdminHistoryService } from '../../core/services/admin-history.service';
 import { CredentialsService } from '../../core/services/credentials.service';
 import { UUID_PATTERN } from '../../core/config/product';
-import { passwordValidators } from '../../shared/utils/forms';
+import { loginPasswordValidators } from '../../shared/utils/forms';
 import { errorMessage } from '../../shared/utils/errors';
 import { IconComponent } from '../../shared/components/icon.component';
 import { NoticeComponent } from '../../shared/components/notice.component';
@@ -65,7 +66,6 @@ import { FieldErrorComponent } from '../../shared/components/field-error.compone
                 formControlName="password"
                 [type]="visible() ? 'text' : 'password'"
                 autocomplete="current-password"
-                maxlength="72"
               /><button
                 type="button"
                 class="icon-button"
@@ -105,7 +105,7 @@ export class LoginComponent implements OnDestroy {
       nonNullable: true,
       validators: [Validators.required, Validators.pattern(UUID_PATTERN)],
     }),
-    password: new FormControl('', { nonNullable: true, validators: passwordValidators }),
+    password: new FormControl('', { nonNullable: true, validators: loginPasswordValidators }),
   });
   readonly busy = signal(false);
   readonly error = signal('');
@@ -119,6 +119,7 @@ export class LoginComponent implements OnDestroy {
     private credentials: CredentialsService,
     private router: Router,
     route: ActivatedRoute,
+    private history: AdminHistoryService,
   ) {
     const id = route.snapshot.paramMap.get('groupId');
     this.fixedGroup = !!id;
@@ -135,10 +136,18 @@ export class LoginComponent implements OnDestroy {
     if (this.form.invalid) return;
     this.busy.set(true);
     this.error.set('');
-    const { groupId, password } = this.form.getRawValue();
+    const { password } = this.form.getRawValue();
+    const groupId = this.form.controls.groupId.value.toLowerCase();
     try {
       const session = await firstValueFrom(this.api.login(groupId, password));
       this.credentials.saveAdmin(groupId, session);
+      try {
+        const group = await firstValueFrom(this.api.adminGroup(groupId));
+        this.history.remember(group);
+      } catch {
+        /* O painel tenta novamente obter o nome; falha temporária não apaga o histórico. */
+      }
+      if (!this.credentials.adminToken(groupId)) return;
       await this.router.navigate(['/grupos', groupId, 'admin']);
     } catch (e) {
       this.error.set(

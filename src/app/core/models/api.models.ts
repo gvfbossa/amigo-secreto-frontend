@@ -6,7 +6,9 @@ export interface Group {
   description: string | null;
   eventDate: string;
   location: string | null;
-  giftAmount: number;
+  minGiftAmount: number | null;
+  maxGiftAmount: number | null;
+  address: string | null;
   status: GroupStatus;
   createdAt: string;
   drawnAt: string | null;
@@ -18,15 +20,19 @@ export interface GroupInput {
   description: string | null;
   eventDate: string;
   location: string | null;
-  giftAmount: number;
+  minGiftAmount: number | null;
+  maxGiftAmount: number | null;
+  address: string | null;
 }
 export interface CreateGroupInput extends GroupInput {
   adminPassword: string;
+  organizerParticipant?: ParticipantInput | null;
 }
 export interface CreatedGroup {
   group: Group;
   participationPath: string;
   adminLoginPath: string;
+  organizerParticipant: ParticipantAccess | null;
 }
 export interface ParticipantInput {
   name: string;

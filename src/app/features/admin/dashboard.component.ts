@@ -6,6 +6,7 @@ import { ReactiveFormsModule, FormControl, FormGroup, Validators } from '@angula
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Observable, firstValueFrom, forkJoin } from 'rxjs';
 import { ApiService } from '../../core/services/api.service';
+import { AdminHistoryService } from '../../core/services/admin-history.service';
 import { CredentialsService } from '../../core/services/credentials.service';
 import { Group, Participant, Restriction } from '../../core/models/api.models';
 import { EventForm, eventForm, groupInput, participantForm } from '../../shared/utils/forms';
@@ -70,6 +71,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     private credentials: CredentialsService,
     private router: Router,
     route: ActivatedRoute,
+    private history: AdminHistoryService,
   ) {
     this.id = route.snapshot.paramMap.get('groupId') ?? '';
   }
@@ -109,6 +111,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         }),
       );
       this.group.set(data.group);
+      this.history.remember(data.group);
       this.participants.set(data.participants);
       this.restrictions.set(data.restrictions);
       this.stale.set(false);

@@ -2635,3 +2635,38 @@ main:focus-visible {
     max-width: 260px;
   }
 }
+
+/* MEL: additions scoped to new controls and access/history sections. Hero unchanged. */
+.password-requirements { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 6px; font-size: .8125rem; }
+.password-requirements li { display: flex; gap: 8px; align-items: center; color: var(--theme-text-muted); }
+.password-requirements li.met { color: var(--theme-primary); }
+.organizer-choice { display: flex; align-items: center; gap: 12px; min-height: 44px; margin: 20px 0 12px; cursor: pointer; }
+.organizer-choice input { appearance: auto; width: 24px; height: 24px; min-height: 24px; padding: 0; flex-shrink: 0; accent-color: var(--theme-primary); }
+.organizer-fields { border-top: 1px solid var(--theme-border); padding-top: 20px; }
+.event-details .event-address { grid-column: 1 / -1; }
+.access-section h2, .organizer-individual > h2 { font-size: 1.3rem; }
+.access-section, .share-phone, .history-list li > div { min-width: 0; }
+.access-section > app-whatsapp-share { display: block; margin-top: 12px; }
+.private-actions { display: grid; gap: 12px; }
+.private-actions app-whatsapp-share > .btn { width: 100%; }
+.share-phone { margin: 12px 0; padding: 16px; border: 1px solid var(--theme-border); border-radius: 12px; text-align: left; }
+.manual-access summary { min-height: 44px; padding: 10px 0; cursor: pointer; color: var(--theme-primary); }
+.manual-access > .text-button { margin-right: 16px; }
+.history-page { max-width: 850px; }
+.history-list { list-style: none; padding: 0; display: grid; gap: 16px; }
+.history-list li { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.history-list h2 { font-size: 1.2rem; overflow-wrap: anywhere; margin-bottom: 4px; }
+.history-list p { margin: 0; }
+.history-list .button-row { flex-shrink: 0; margin: 0; }
+.other-group { margin-top: 24px; }
+@media (max-width: 767px) {
+  .history-list li { align-items: flex-start; flex-direction: column; }
+  .history-list .button-row { width: 100%; }
+  .history-list .btn { flex: 1; }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .nav-desktop { display: none; }
+  .nav-toggle { display: inline-flex; }
+  .mobile-menu { display: flex; flex-direction: column; padding: 10px 0 22px; gap: 3px; }
+  .mobile-menu a { padding: 12px 9px; font-size: .875rem; border-bottom: 1px solid var(--theme-border); }
+}

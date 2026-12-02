@@ -46,7 +46,9 @@ test('páginas públicas, teclado, acessibilidade e responsividade', async ({ pa
   await noOverflow(page);
   await accessible(page);
   await page.screenshot({ path: 'tests/artifacts/create-320.png', fullPage: true });
-  await page.getByRole('button', { name: 'Criar meu grupo', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Criar meu grupo', exact: true })).toBeDisabled();
+  await page.getByLabel('Nome do grupo').fill('  ');
+  await page.getByLabel('Nome do grupo').blur();
   await expect(page.getByText('Preencha este campo.').first()).toBeVisible();
   await page.goto('/meu-segredo');
   await noOverflow(page);
@@ -106,7 +108,9 @@ test('fluxo completo real, restrições, reemissão, sorteio e segredo individua
     .getByLabel('Uma mensagem para o grupo')
     .fill('Grupo fictício criado exclusivamente para validar o frontend.');
   await page.getByLabel('Data do encontro').fill('2100-12-25');
-  await page.getByLabel('Valor do presente').fill('125,50');
+  await page.getByLabel('Valor mínimo do presente').fill('125,50');
+  await page.getByLabel('Valor máximo do presente').fill('200,00');
+  await page.getByLabel('Endereço completo').fill('Rua do teste, 10 — bloco B');
   await page.getByLabel('Local do encontro').fill('Local de teste');
   await page.getByLabel('Senha administrativa').fill(password);
   await page.getByRole('button', { name: 'Criar meu grupo', exact: true }).click();
@@ -148,13 +152,15 @@ test('fluxo completo real, restrições, reemissão, sorteio e segredo individua
     await visitor.getByRole('button', { name: 'Aceitar minha missão' }).click();
     people.push((await (await response).json()) as ParticipantAccess);
     await expect(visitor.getByRole('heading', { name: 'Participação confirmada!' })).toBeVisible();
-    await expect(visitor.getByText('Esta chave é pessoal.', { exact: false })).toBeVisible();
+    await expect(
+      visitor.getByText('Seu acesso é pessoal e secreto.', { exact: false }),
+    ).toBeVisible();
     await noOverflow(visitor);
     const privateAddress = await visitor.getByLabel('Endereço da área individual').inputValue();
     expect(privateAddress).toBe('http://127.0.0.1:4200/meu-segredo');
     expect(Boolean(new URL(privateAddress).hash)).toBe(false);
   }
-  await visitor.getByRole('button', { name: 'Acessar meu segredo', exact: true }).click();
+  await visitor.getByRole('button', { name: 'Acessar meu amigo secreto', exact: true }).click();
   await expect(
     visitor.getByText('O sorteio ainda não foi realizado.', { exact: false }),
   ).toBeVisible();
@@ -349,9 +355,14 @@ test('fluxo completo real, restrições, reemissão, sorteio e segredo individua
       .filter((r) => r.method === 'DELETE' || r.path.endsWith('/draw') || r.path.endsWith('/token'))
       .every((r) => !r.body && !r.contentType),
   ).toBe(true);
-  expect(await page.evaluate(() => localStorage.length === 0 && sessionStorage.length === 0)).toBe(
-    true,
-  );
+  const history = (await page.evaluate(() =>
+    JSON.parse(localStorage.getItem('operacao-noel.admin-groups.v1') ?? '[]'),
+  )) as { id: string; name: string }[];
+  expect(history).toEqual([{ id, name }]);
+  expect(Object.keys(history[0]).sort()).toEqual(['id', 'name']);
+  expect(await page.evaluate(() => sessionStorage.length)).toBe(0);
+  expect(JSON.stringify(history)).not.toContain(password);
+  expect(JSON.stringify(history)).not.toContain(session.accessToken);
   expect(runtimeErrors).toEqual([]);
   writeFileSync(
     'tests/artifacts/integration-summary.json',

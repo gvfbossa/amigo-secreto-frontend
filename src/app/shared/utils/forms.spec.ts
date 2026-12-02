@@ -12,21 +12,24 @@ import { remainingTime, CountdownComponent } from '../components/countdown.compo
 import { fakeAsync, tick } from '@angular/core/testing';
 import { EventDatePipe } from '../pipes/event-date.pipe';
 describe('Formulários e contratos', () => {
-  it('exige nome, organizador, data e valor, aceitando zero e campos opcionais vazios', () => {
+  it('exige nome, organizador e data, preservando valores opcionais sem convertê-los em zero', () => {
     const form = eventForm();
     expect(form.invalid).toBeTrue();
     form.patchValue({
       name: '  Natal  ',
       organizerName: 'Ana',
       eventDate: '2100-12-25',
-      giftAmount: '0',
+      minGiftAmount: '',
+      maxGiftAmount: '',
     });
     expect(form.valid).toBeTrue();
     expect(groupInput(form)).toEqual({
       name: '  Natal  ',
       organizerName: 'Ana',
       eventDate: '2100-12-25',
-      giftAmount: 0,
+      minGiftAmount: null,
+      maxGiftAmount: null,
+      address: null,
       description: null,
       location: null,
     });
@@ -44,9 +47,9 @@ describe('Formulários e contratos', () => {
   });
   it('converte moeda brasileira em número JSON sem arredondar entradas inválidas', () => {
     const f = eventForm();
-    f.controls.giftAmount.setValue('1234,56');
-    expect(groupInput(f).giftAmount).toBe(1234.56);
-    for (const invalid of ['-1', '1,234', '1.50', '10000000000', 'R$ 20', ''])
+    f.controls.minGiftAmount.setValue('1234,56');
+    expect(groupInput(f).minGiftAmount).toBe(1234.56);
+    for (const invalid of ['-1', '1,234', '10000000000', 'R$ 20', '0'])
       expect(moneyValidator(new FormControl(invalid))).not.toBeNull();
     expect(moneyValidator(new FormControl('9999999999,99'))).toBeNull();
   });
@@ -54,10 +57,10 @@ describe('Formulários e contratos', () => {
     expect(futureDate(new FormControl('2000-01-01'))).not.toBeNull();
     expect(futureDate(new FormControl('2100-01-01'))).toBeNull();
   });
-  it('valida a senha ASCII sem aparar espaços', () => {
-    const password = new FormControl(' abcdefgh ', passwordValidators);
+  it('valida a nova política sem aparar espaços nem excluir Unicode válido', () => {
+    const password = new FormControl(' Aa1!abcd ', passwordValidators);
     expect(password.valid).toBeTrue();
-    expect(password.value).toBe(' abcdefgh ');
+    expect(password.value).toBe(' Aa1!abcd ');
     for (const value of [
       'curta',
       'senhacomácento',

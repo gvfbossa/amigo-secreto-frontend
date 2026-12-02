@@ -1,8 +1,17 @@
 import { CardComponent } from '../../shared/components/card.component';
 import { ButtonComponent } from '../../shared/components/button.component';
-import { Component, OnDestroy, OnInit, signal } from '@angular/core';
+import { Component, DestroyRef, OnDestroy, OnInit, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, Subject, takeUntil } from 'rxjs';
+import { ActivatedRoute } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  IndividualEntry,
+  incomingIndividualEntry,
+  parseIndividualFragment,
+  removeIndividualFragment,
+  takeInitialIndividualEntry,
+} from '../../shared/utils/individual-entry';
 import { ApiService } from '../../core/services/api.service';
 import { CredentialsService } from '../../core/services/credentials.service';
 import { IndividualResult } from '../../core/models/api.models';
@@ -40,12 +49,38 @@ export class ResultComponent implements OnInit, OnDestroy {
   readonly busy = signal(false);
   readonly error = signal('');
   readonly visible = signal(false);
+  private version = 0;
+  private readonly cancel = new Subject<void>();
   constructor(
     private api: ApiService,
     private credentials: CredentialsService,
+    private route: ActivatedRoute,
+    private destroyRef: DestroyRef,
   ) {}
   ngOnInit(): void {
-    if (this.credentials.participantToken()) void this.load();
+    incomingIndividualEntry.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      const entry = takeInitialIndividualEntry();
+      if (entry) this.openEntry(entry);
+    });
+    const entry = takeInitialIndividualEntry();
+    if (entry) this.openEntry(entry);
+    else if (this.credentials.participantToken()) void this.load();
+    this.route.fragment.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((fragment) => {
+      if (!fragment) return;
+      const incoming = parseIndividualFragment(fragment);
+      removeIndividualFragment();
+      this.openEntry(incoming);
+    });
+  }
+  private openEntry(entry: IndividualEntry): void {
+    this.changeAccess();
+    if (entry.invalid || !entry.token) {
+      this.error.set('Este link de acesso é inválido. Informe sua chave completa manualmente.');
+      return;
+    }
+    this.credentials.participantToken.set(entry.token);
+    void this.load();
+    entry.token = null;
   }
   async submit(): Promise<void> {
     this.key.markAsTouched();
@@ -57,25 +92,31 @@ export class ResultComponent implements OnInit, OnDestroy {
     await this.load();
   }
   async load(): Promise<void> {
-    if (this.busy()) return;
+    const version = ++this.version;
+    this.cancel.next();
     this.busy.set(true);
     this.error.set('');
     this.revealed.set(false);
     this.result.set(null);
     try {
-      this.result.set(await firstValueFrom(this.api.result()));
+      const result = await firstValueFrom(this.api.result().pipe(takeUntil(this.cancel)));
+      if (version === this.version) this.result.set(result);
     } catch (e) {
+      if (version !== this.version) return;
       this.result.set(null);
       this.credentials.clearParticipant();
       this.error.set(errorMessage(e));
     } finally {
-      this.busy.set(false);
+      if (version === this.version) this.busy.set(false);
     }
   }
   reveal(): void {
     if (this.result()?.status === 'DRAWN' && this.result()?.recipient) this.revealed.set(true);
   }
   changeAccess(): void {
+    ++this.version;
+    this.cancel.next();
+    this.busy.set(false);
     this.result.set(null);
     this.revealed.set(false);
     this.credentials.clearParticipant();
@@ -84,5 +125,6 @@ export class ResultComponent implements OnInit, OnDestroy {
   }
   ngOnDestroy(): void {
     this.changeAccess();
+    this.cancel.complete();
   }
 }

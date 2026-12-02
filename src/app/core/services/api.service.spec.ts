@@ -24,7 +24,9 @@ describe('Contratos HTTP', () => {
       name: 'Teste',
       organizerName: 'Ana',
       eventDate: '2100-12-25',
-      giftAmount: 100,
+      minGiftAmount: 50,
+      maxGiftAmount: 100,
+      address: null,
       description: null,
       location: null,
     };

@@ -8,7 +8,7 @@ MVP de amigo secreto de Natal, com criação de grupos, inscrições por convite
 - Angular **20**, TypeScript strict, componentes standalone, Router, Reactive Forms, Signals, HttpClient e RxJS.
 - Tailwind CSS **4**, Lucide (`@lucide/angular`), fontes Poppins e Playfair Display locais via Fontsource.
 - `qrcode` para gerar convites localmente. Não há serviços externos de imagens, fontes ou QR Code.
-- Backend existente em **http://127.0.0.1:8080**, iniciado separadamente, por exemplo pela IDE. Este projeto não inicia nem altera o backend.
+- Backend existente em **http://127.0.0.1:8080**, iniciado separadamente, por exemplo pela IDE. O helper opcional de integração inicia um JAR já compilado com banco novo em memória e não modifica o repositório do backend.
 - Chrome/Chromium para testes. Foi usado o Google Chrome instalado em `/usr/bin/google-chrome`.
 
 ## Instalação e execução local
@@ -28,14 +28,14 @@ Os links usam a origem atual do navegador. Um link com `127.0.0.1` ou `localhost
 
 ## Como utilizar
 
-1. Crie um grupo e guarde a senha administrativa e o endereço da administração.
+1. Crie um grupo, definindo opcionalmente faixa de presentes, local e endereço. Você pode se inscrever como participante na mesma criação. Guarde a senha administrativa e o link de administração.
 2. Copie o convite público ou compartilhe manualmente pelo WhatsApp. O QR Code contém exclusivamente o endereço público.
-3. Cada participante entra com nome e sugestões opcionais e **guarda seu endereço de acesso e sua chave privada**.
+3. Cada participante entra com nome e sugestões opcionais e guarda seu link secreto. Pode abrir uma mensagem para si no WhatsApp; o telefone é opcional e fica somente em memória.
 4. Entre na administração, revise participantes e adicione restrições direcionais, se necessário.
 5. Com pelo menos três pessoas, confirme o sorteio definitivo.
 6. Avise a turma manualmente. Cada pessoa acessa `/meu-segredo` com sua chave e revela seu próprio resultado.
 
-**Credenciais separadas da URL:** o handoff do backend proíbe tokens em path, query string e fragmento. Por isso, o endereço individual é `/meu-segredo` e a chave é informada separadamente. “Copiar acesso privado” copia ambos em texto, sem criar uma URL com credencial. O acesso direto após a inscrição usa somente memória.
+**Acessos independentes:** o convite é público; o link administrativo identifica o grupo e exige senha; o link individual é pessoal e secreto. O link individual usa `/meu-segredo#CHAVE`, com captura e remoção antecipada do fragmento antes do Router; a API recebe a chave apenas no cabeçalho Bearer. Também é possível entrar manualmente em `/meu-segredo`. Chaves e sessões não são persistidas pelo aplicativo.
 
 ## Testes
 
@@ -46,10 +46,10 @@ npm run test:e2e
 ```
 
 - `npm test`: testes Jasmine/Karma em Chrome headless; não precisa do backend.
-- `npm run test:e2e`: Playwright com **backend real**. Inicia o frontend se necessário ou reutiliza a porta 4200. Cria um grupo com prefixo `TESTE FRONTEND E2E`, participantes fictícios e sorteio definitivo. Não utiliza grupos existentes. Cada execução cria um grupo novo; a API não permite excluir grupos.
+- `npm run test:e2e`: suíte Playwright com cenários de contratos simulados, responsividade e **backend real**. Inicia o frontend se necessário ou reutiliza a porta 4200. Cria um grupo com prefixo `TESTE FRONTEND E2E`, participantes fictícios e sorteio definitivo. Não utiliza grupos existentes. Cada execução integrada cria grupos novos; a API não permite excluir grupos. Utilize exclusivamente uma base de desenvolvimento descartável.
 - Os testes de navegador incluem leitura efetiva do QR Code e auditorias Axe de acessibilidade WCAG A/AA. Usam Chrome já instalado, sem baixar outro navegador.
 - Caso o Chrome esteja em outro lugar, defina `CHROME_BIN` com o caminho do executável antes do comando. O padrão deste ambiente é `/usr/bin/google-chrome`.
-- Evidências locais são geradas em `tests/artifacts/`, ignorado pelo Git. Traces, vídeos e screenshots automáticos de falha estão desativados para evitar registrar senhas e chaves. As capturas explícitas contêm somente páginas públicas ou dados fictícios, sem chaves.
+- Evidências locais são geradas em `tests/artifacts/` e `mel-review/`, ignorados pelo Git. Traces, vídeos e screenshots automáticos de falha estão desativados para evitar registrar senhas e chaves. As capturas explícitas contêm somente páginas públicas ou dados fictícios, sem chaves.
 
 ## Build de produção
 
@@ -57,7 +57,7 @@ npm run test:e2e
 npm run build
 ```
 
-Saída em `dist/amigo-secreto/browser/`. Não há deploy, Docker ou configuração de infraestrutura de produção. O proxy é do servidor de desenvolvimento; um futuro ambiente de hospedagem precisará encaminhar a API e servir `index.html` nas rotas Angular.
+Saída em `dist/`, conforme a configuração atual do Angular e do Firebase. A configuração Firebase e os ambientes existentes foram preservados. Este comando não publica a aplicação. O proxy é exclusivo do desenvolvimento.
 
 ## Estrutura
 
@@ -92,6 +92,7 @@ public/themes/christmas/
 | `/`                             | Landing page                        |
 | `/criar-grupo`                  | Criar grupo e receber convite       |
 | `/grupos/:groupId`              | Dados públicos e inscrição          |
+| `/meus-grupos`                  | Histórico administrativo local      |
 | `/organizador`                  | Login com UUID e senha do grupo     |
 | `/grupos/:groupId/admin/entrar` | Login do grupo identificado         |
 | `/grupos/:groupId/admin`        | Painel protegido                    |
@@ -104,7 +105,7 @@ Criação e inscrição exibem suas confirmações na mesma rota, preservando cr
 
 - Tokens opacos, distintos, exclusivamente em `Authorization: Bearer`. O interceptor reconhece os endpoints privados exatos e não envia tokens a login, inscrições, consulta pública ou origens externas.
 - Sessões administrativas ficam apenas em memória, associadas ao grupo e ao `expiresAt`. Recarregar exige novo login. Logout tenta revogar a sessão no backend e sempre limpa a memória local; uma falha de revogação é informada.
-- Chaves individuais também ficam só em memória; não há `localStorage`, `sessionStorage`, analytics ou cache offline. A troca de acesso e a saída da área individual descartam o resultado.
+- Chaves individuais também ficam só em memória. O `localStorage` guarda exclusivamente UUID e nome dos grupos administrados (`operacao-noel.admin-groups.v1`), sem senhas ou tokens. Não há `sessionStorage`, analytics ou cache offline. A troca de acesso e a saída da área individual descartam o resultado.
 - O destinatário só entra no DOM depois de “Revelar”. “Fechar meu segredo” remove o nome e as sugestões da interface. Recarregar exige a chave e inicia com a surpresa oculta. Ocultação visual não substitui a autorização do backend.
 - Não há retentativa automática de escritas. Depois de falha administrativa, o estado é consultado novamente; se a confirmação falhar, novas escritas ficam bloqueadas até atualizar os dados.
 - Restrições são direcionais. Homônimos são distinguidos por ID nas listas e seleções. O painel não consulta resultados individuais.
@@ -113,8 +114,24 @@ Criação e inscrição exibem suas confirmações na mesma rota, preservando cr
 
 ## Limitações conhecidas
 
-O MVP segue as limitações da API: sem recuperação ou troca de senha administrativa, reemissão de chave após o sorteio, exclusão de grupo, edição de participante, reabertura ou novo sorteio. A chave deve ser guardada pelo participante. Um organizador que emite uma chave conhece essa chave; não há promessa de sigilo contra quem a reteve.
+O MVP segue as limitações da API: sem recuperação ou troca de senha administrativa, reemissão de chave após o sorteio, exclusão de grupo, edição de participante, reabertura ou novo sorteio. O link secreto ou a chave devem ser guardados pelo participante. O WhatsApp apenas abre uma mensagem; o usuário confirma seu envio. Um organizador que emite uma chave conhece essa chave; não há promessa de sigilo contra quem a reteve.
 
 As ilustrações SVG originais são a versão funcional entregue; futuros mascotes em WebP/SVG podem substituir o arquivo atual. O QR Code usa uma dependência CommonJS pequena carregada sob demanda, explicitamente declarada no build. As fontes funcionam sem conexão externa após servir os assets locais.
 
-As auditorias automatizadas não substituem testes manuais em aparelhos reais e leitores de tela. Consulte `RELATORIO_IMPLEMENTACAO_FRONTEND.md` para resultados, evidências e recomendações.
+As auditorias automatizadas não substituem testes manuais em aparelhos reais e leitores de tela. Consulte o relatório local `RELATORIO_IMPLEMENTACAO_MELHORIAS_FRONTEND.md` e `mel-review/` para resultados e evidências desta etapa; ambos ficam fora dos commits.
+
+## Contratos das melhorias
+
+`minGiftAmount` e `maxGiftAmount` substituem `giftAmount`. São opcionais e independentes, positivos, com até duas casas decimais e teto de R$ 9.999.999.999,99; máximo não pode ser inferior ao mínimo. A edição administrativa reenvia todos os campos opcionais por ser um PUT substitutivo. `address` aceita até 1000 unidades UTF-16, é público para quem possui o convite e gera o link Maps somente no navegador.
+
+Senhas novas exigem oito pontos de código Unicode, maiúscula, minúscula, dígito decimal, pontuação/símbolo e até 72 bytes UTF-8 bem formados. O login não impõe a nova complexidade às senhas legadas. Não existe troca de senha.
+
+Para a suíte integrada, com a porta 8080 livre e o JAR atualizado já compilado no repositório irmão do backend, execute em outro terminal:
+
+```bash
+python3 tests/support/start-backend.py
+```
+
+O helper aborta se houver outro serviço na porta. Usa H2 novo em memória, escreve logs apenas em `mel-review/validation/` e encerra seu processo Java com Ctrl+C. Nunca o aponte para produção. Para testar somente os cenários simulados, utilize `npm run test:e2e -- improvements.spec.ts mel-responsive.spec.ts responsive.spec.ts`.
+
+A publicação deve ser coordenada com o backend do contrato atualizado: esta versão não envia o antigo campo `giftAmount`. Não há compatibilidade com uma API anterior que ainda exija esse campo. Nenhuma URL de produção, configuração Firebase ou budget foi alterado.

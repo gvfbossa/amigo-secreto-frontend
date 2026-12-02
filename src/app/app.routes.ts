@@ -20,6 +20,12 @@ export const routes: Routes = [
           import('./features/group/create-group.component').then((m) => m.CreateGroupComponent),
       },
       {
+        path: 'meus-grupos',
+        title: title('Administrar meus grupos'),
+        loadComponent: () =>
+          import('./features/admin/groups.component').then((m) => m.AdminGroupsComponent),
+      },
+      {
         path: 'organizador',
         title: title('Área do organizador'),
         loadComponent: () =>

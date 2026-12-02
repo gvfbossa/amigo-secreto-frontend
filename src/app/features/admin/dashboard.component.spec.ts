@@ -3,6 +3,7 @@ import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { Subject, of, throwError } from 'rxjs';
 import { DashboardComponent } from './dashboard.component';
 import { ApiService } from '../../core/services/api.service';
+import { AdminHistoryService } from '../../core/services/admin-history.service';
 import { CredentialsService } from '../../core/services/credentials.service';
 import { Group } from '../../core/models/api.models';
 describe('Reconciliação do sorteio administrativo', () => {
@@ -13,7 +14,9 @@ describe('Reconciliação do sorteio administrativo', () => {
     description: null,
     eventDate: '2100-12-25',
     location: null,
-    giftAmount: 0,
+    minGiftAmount: null,
+    maxGiftAmount: null,
+    address: null,
     status: 'OPEN',
     createdAt: '2026-01-01T00:00:00Z',
     drawnAt: null,
@@ -35,7 +38,13 @@ describe('Reconciliação do sorteio administrativo', () => {
     const route = {
       snapshot: { paramMap: convertToParamMap({ groupId: group.id }) },
     } as ActivatedRoute;
-    component = new DashboardComponent(api, new CredentialsService(), router, route);
+    component = new DashboardComponent(
+      api,
+      new CredentialsService(),
+      router,
+      route,
+      new AdminHistoryService(),
+    );
     component.group.set(group);
     component.open('draw');
   });

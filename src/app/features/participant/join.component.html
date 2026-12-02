@@ -11,7 +11,12 @@
           <p>Agora é só guardar seu acesso e esperar a surpresa.</p>
         </div>
         <div appCard class="card">
-          <app-private-access [token]="a.token" [name]="a.participant.name" />
+          <app-private-access
+            [token]="a.token"
+            [name]="a.participant.name"
+            [groupName]="group()?.name ?? ''"
+            [phone]="accessPhone"
+          />
         </div>
       </div>
     } @else if (group(); as g) {
@@ -45,7 +50,9 @@
             </div>
             <p class="small muted">Campos com * são obrigatórios.</p>
             <form [formGroup]="form" (ngSubmit)="join()" novalidate>
-              <fieldset [disabled]="busy()"><app-participant-fields [form]="form" /></fieldset>
+              <fieldset [disabled]="busy()">
+                <app-participant-fields [form]="form" /><app-phone-field [control]="phone" />
+              </fieldset>
               <button appButton class="btn btn-primary w-full" type="submit" [disabled]="busy()">
                 @if (busy()) {
                   <span class="spinner"></span>Confirmando…

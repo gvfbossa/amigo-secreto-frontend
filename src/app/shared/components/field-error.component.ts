@@ -15,9 +15,13 @@ export class FieldErrorComponent {
     if (e?.['maxlength']) return `Use até ${e['maxlength'].requiredLength} caracteres.`;
     if (e?.['date']) return 'Escolha hoje ou uma data futura.';
     if (e?.['money'])
-      return 'Informe de 0 a 9.999.999.999,99, com até duas casas decimais e vírgula.';
-    if (e?.['pattern'])
-      return 'Use de 10 a 72 caracteres: letras sem acento, números, símbolos ou espaços.';
+      return 'Informe um valor positivo até 9.999.999.999,99, com até duas casas decimais.';
+    if (e?.['phone'])
+      return 'Confira o DDD e número. Para exterior, use +código do país e número, sem ramal.';
+    if (e?.['passwordPolicy'])
+      return 'Use 8 caracteres ou mais, maiúscula, minúscula, número e símbolo, até 72 bytes UTF-8.';
+    if (e?.['loginPassword']) return 'Informe sua senha cadastrada, com até 72 bytes UTF-8.';
+    if (e?.['pattern']) return 'Confira o formato informado.';
     return 'Preencha este campo.';
   }
 }

@@ -288,12 +288,12 @@
         </form>
       }
       @case ('access') {
-        <app-private-access [token]="privateToken" [name]="privateName" [admin]="true" /><button
-          appButton
-          class="btn btn-secondary w-full"
-          type="button"
-          (click)="close()"
-        >
+        <app-private-access
+          [token]="privateToken"
+          [name]="privateName"
+          [admin]="true"
+          [groupName]="group()?.name ?? ''"
+        /><button appButton class="btn btn-secondary w-full" type="button" (click)="close()">
           Já guardei o acesso · Fechar
         </button>
       }

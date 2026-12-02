@@ -1,5 +1,7 @@
 import { Component, Input } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
+import { formatGiftRange } from '../pipes/gift-range.pipe';
+import { moneyValue } from '../utils/forms';
 import { EventForm, localToday } from '../utils/forms';
 import { FieldErrorComponent } from './field-error.component';
 @Component({
@@ -50,15 +52,35 @@ import { FieldErrorComponent } from './field-error.component';
       /><app-field-error [control]="form.controls.eventDate" />
     </div>
     <div class="field">
-      <label for="gift-amount">Valor do presente (R$) <span>*</span></label
-      ><input
-        id="gift-amount"
+      <label for="gift-min">Valor mínimo do presente (R$) <small>opcional</small></label>
+      <input
+        id="gift-min"
         inputmode="decimal"
-        formControlName="giftAmount"
-        placeholder="100,00"
-        maxlength="13"
-      /><app-field-error [control]="form.controls.giftAmount" />
+        formControlName="minGiftAmount"
+        placeholder="50,00"
+      />
+      <app-field-error [control]="form.controls.minGiftAmount" />
     </div>
+    <div class="field">
+      <label for="gift-max">Valor máximo do presente (R$) <small>opcional</small></label>
+      <input
+        id="gift-max"
+        inputmode="decimal"
+        formControlName="maxGiftAmount"
+        placeholder="100,00"
+        aria-describedby="gift-range-error"
+      />
+      <app-field-error [control]="form.controls.maxGiftAmount" />
+      @if (
+        form.hasError('giftRange') &&
+        (form.controls.minGiftAmount.touched || form.controls.maxGiftAmount.touched)
+      ) {
+        <small id="gift-range-error" class="field-error" role="alert"
+          >O valor máximo não pode ser inferior ao mínimo.</small
+        >
+      }
+    </div>
+    <p class="field full small muted" aria-live="polite">{{ rangeLabel }}</p>
     <div class="field full">
       <label for="event-location">Local do encontro <small>opcional</small></label
       ><input
@@ -68,9 +90,36 @@ import { FieldErrorComponent } from './field-error.component';
         placeholder="Onde a magia vai acontecer?"
       /><app-field-error [control]="form.controls.location" />
     </div>
+    <div class="field full">
+      <label for="event-address">Endereço completo <small>opcional</small></label>
+      <textarea
+        id="event-address"
+        formControlName="address"
+        rows="3"
+        maxlength="1000"
+        aria-describedby="address-privacy"
+        placeholder="Rua, número, complemento e referências, como preferir"
+      ></textarea>
+      <small id="address-privacy" class="muted"
+        >O endereço ficará disponível para quem possuir o link de acesso ao grupo.</small
+      >
+      <app-field-error [control]="form.controls.address" />
+    </div>
   </div>`,
 })
 export class EventFieldsComponent {
   @Input({ required: true }) form!: EventForm;
   readonly today = localToday();
+  get rangeLabel(): string {
+    if (
+      this.form.hasError('giftRange') ||
+      this.form.controls.minGiftAmount.invalid ||
+      this.form.controls.maxGiftAmount.invalid
+    )
+      return 'Confira os valores informados.';
+    return formatGiftRange(
+      moneyValue(this.form.controls.minGiftAmount.value),
+      moneyValue(this.form.controls.maxGiftAmount.value),
+    );
+  }
 }

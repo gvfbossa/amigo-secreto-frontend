@@ -1,6 +1,7 @@
+import { provideRouter } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import { HttpErrorResponse } from '@angular/common/http';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { ResultComponent } from './result.component';
 import { ApiService } from '../../core/services/api.service';
 import { CredentialsService } from '../../core/services/credentials.service';
@@ -12,20 +13,48 @@ const group: Group = {
   description: null,
   eventDate: '2100-12-25',
   location: null,
-  giftAmount: 100,
+  minGiftAmount: 50,
+  maxGiftAmount: 100,
+  address: null,
   status: 'DRAWN',
   createdAt: '2026-01-01T00:00:00Z',
   drawnAt: '2026-01-01T01:00:00Z',
   participantCount: 3,
 };
 describe('Área individual', () => {
+  it('descarta resposta antiga ao trocar o acesso sem apagar a credencial nova', async () => {
+    const oldResponse = new Subject<IndividualResult>();
+    const newResponse = new Subject<IndividualResult>();
+    api.result.and.returnValues(oldResponse, newResponse);
+    credentials.participantToken.set('A'.repeat(43));
+    const fixture = TestBed.createComponent(ResultComponent);
+    fixture.detectChanges();
+    fixture.componentInstance.changeAccess();
+    fixture.componentInstance.key.setValue('B'.repeat(43));
+    const submission = fixture.componentInstance.submit();
+    oldResponse.next({
+      status: 'DRAWN',
+      event: group,
+      recipient: { name: 'Resultado anterior', giftSuggestions: null },
+    });
+    oldResponse.error(new Error('Falha antiga'));
+    await Promise.resolve();
+    expect(credentials.participantToken()).toBe('B'.repeat(43));
+    expect(fixture.componentInstance.result()).toBeNull();
+    newResponse.next({ status: 'OPEN', event: { ...group, status: 'OPEN' }, recipient: null });
+    newResponse.complete();
+    await submission;
+    expect(fixture.componentInstance.result()?.status).toBe('OPEN');
+    expect(fixture.componentInstance.error()).toBe('');
+    fixture.destroy();
+  });
   let api: jasmine.SpyObj<ApiService>;
   let credentials: CredentialsService;
   beforeEach(() => {
     api = jasmine.createSpyObj<ApiService>('ApiService', ['result']);
     TestBed.configureTestingModule({
       imports: [ResultComponent],
-      providers: [{ provide: ApiService, useValue: api }],
+      providers: [provideRouter([]), { provide: ApiService, useValue: api }],
     });
     credentials = TestBed.inject(CredentialsService);
   });

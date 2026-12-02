@@ -18,6 +18,7 @@ import { IconComponent } from '../shared/components/icon.component';
         >
         <div class="nav-desktop">
           <a routerLink="/" fragment="como-funciona">Como funciona</a
+          ><a routerLink="/meus-grupos">Administrar meus grupos</a
           ><a routerLink="/meu-segredo"><app-icon name="lock" [size]="16" />Meu segredo</a
           ><a appButton class="btn btn-outline btn-sm" routerLink="/criar-grupo"
             ><app-icon name="plus" [size]="17" />Criar grupo</a
@@ -36,6 +37,7 @@ import { IconComponent } from '../shared/components/icon.component';
       @if (menu()) {
         <nav id="mobile-menu" class="mobile-menu container" aria-label="Navegação móvel">
           <a routerLink="/" fragment="como-funciona">Como funciona</a
+          ><a routerLink="/meus-grupos">Administrar meus grupos</a
           ><a routerLink="/meu-segredo">Meu segredo</a><a routerLink="/criar-grupo">Criar grupo</a>
         </nav>
       }
