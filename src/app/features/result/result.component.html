@@ -3,6 +3,7 @@
     <app-loading />
   } @else if (result(); as r) {
     <div class="result-heading">
+      <p class="participant-greeting">Olá, {{ auth.state.user()?.name }}!</p>
       <div class="participant-welcome">
         <p class="participant-greeting">Olá, {{ auth.state.user()?.name }}!</p><br><br>
         <img
