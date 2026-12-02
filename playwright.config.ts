@@ -7,7 +7,7 @@ export default defineConfig({
   timeout: 120000,
   reporter: [['list'], ['json', { outputFile: 'tests/artifacts/e2e-results.json' }]],
   use: {
-    baseURL: 'http://127.0.0.1:4200',
+    baseURL: 'http://127.0.0.1:4300',
     locale: 'pt-BR',
     timezoneId: 'America/Sao_Paulo',
     viewport: { width: 1440, height: 1000 },
@@ -15,15 +15,16 @@ export default defineConfig({
       executablePath: process.env['CHROME_BIN'] || '/usr/bin/google-chrome',
       args: ['--no-sandbox', '--disable-dev-shm-usage'],
     },
-    // Private responses, passwords and keys must never enter traces/videos.
+    // Private responses/passwords/cookies/CSRF must never enter traces or videos.
     trace: 'off',
     video: 'off',
     screenshot: 'off',
   },
   webServer: {
-    command: 'npm start',
-    url: 'http://127.0.0.1:4200',
-    reuseExistingServer: true,
-    timeout: 60000,
+    command: 'python3 tests/support/start-test-stack.py',
+    url: 'http://127.0.0.1:4300',
+    reuseExistingServer: false,
+    gracefulShutdown: { signal: 'SIGTERM', timeout: 35000 },
+    timeout: 90000,
   },
 });

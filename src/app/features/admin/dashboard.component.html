@@ -1,9 +1,7 @@
 <section class="container page-section dashboard-page">
   <div class="dashboard-topline">
-    <span class="eyebrow"><app-icon name="shield" [size]="16" />Área do organizador</span
-    ><button class="text-button" [disabled]="busy()" (click)="logout()">
-      <app-icon name="logout" [size]="17" />Sair da administração
-    </button>
+    <span class="eyebrow"><app-icon name="shield" [size]="16" />Área do organizador</span>
+    <a class="text-link" routerLink="/meus-grupos">Meus grupos</a>
   </div>
   @if (loading()) {
     <app-loading />
@@ -42,22 +40,12 @@
                 <app-icon name="users" />Participantes
                 <span class="count-badge">{{ participants().length }}</span>
               </h2>
-              @if (isOpen) {
-                <button
-                  appButton
-                  class="btn btn-primary btn-sm"
-                  [disabled]="busy() || stale() || participants().length >= 200"
-                  (click)="open('add')"
-                >
-                  <app-icon name="plus" [size]="16" />Adicionar
-                </button>
-              }
             </div>
             @if (!participants().length) {
               <app-empty-state
                 icon="users"
                 title="A turma ainda está chegando"
-                message="Compartilhe o convite ou adicione alguém por aqui. São necessárias pelo menos 3 pessoas para sortear."
+                message="Compartilhe o convite para as pessoas entrarem com suas contas. São necessárias pelo menos 3 pessoas para sortear."
               />
             } @else {
               <ul class="participant-list">
@@ -75,14 +63,6 @@
                     @if (isOpen) {
                       <div class="participant-actions">
                         <button
-                          class="icon-button"
-                          [attr.aria-label]="'Reemitir acesso de ' + p.name + ' #' + p.id"
-                          title="Reemitir acesso"
-                          [disabled]="busy() || stale()"
-                          (click)="open('rotate', p)"
-                        >
-                          <app-icon name="key" [size]="18" /></button
-                        ><button
                           class="icon-button danger-text"
                           [attr.aria-label]="'Remover ' + p.name + ' #' + p.id"
                           title="Remover participante"
@@ -221,8 +201,8 @@
             } @else {
               <p>Avise os participantes: o resultado já está disponível na área individual.</p>
               <p class="small muted">
-                Cada pessoa usa sua própria chave. Participantes, restrições e chaves não podem mais
-                ser alterados. Os detalhes do evento continuam editáveis.
+                Cada pessoa entra na própria conta. Participantes e restrições não podem mais ser
+                alterados. Os detalhes do evento continuam editáveis.
               </p>
             }
           </section>
@@ -230,6 +210,11 @@
             <app-icon name="shield" [size]="17" />O painel nunca exibe os pares sorteados. Cada
             participante consulta seu próprio resultado.
           </p>
+          @if (myParticipation()) {
+            <a class="btn btn-secondary w-full" [routerLink]="['/grupos', g.id, 'resultado']"
+              >Meu amigo secreto</a
+            >
+          }
           <a class="text-button" [routerLink]="['/grupos', g.id]">Ver página pública do grupo</a>
         </aside>
       </div>
@@ -266,53 +251,14 @@
           </div>
         </form>
       }
-      @case ('add') {
-        <p class="muted">Ao concluir, entregue o acesso somente à pessoa adicionada.</p>
-        <form [formGroup]="participantForm" (ngSubmit)="addParticipant()" novalidate>
-          <fieldset [disabled]="busy()">
-            <app-participant-fields [form]="participantForm" />
-          </fieldset>
-          <div class="dialog-actions">
-            <button
-              appButton
-              class="btn btn-secondary"
-              type="button"
-              [disabled]="busy()"
-              (click)="close()"
-            >
-              Cancelar</button
-            ><button appButton class="btn btn-primary" type="submit" [disabled]="busy()">
-              {{ busy() ? 'Adicionando…' : 'Adicionar participante' }}
-            </button>
-          </div>
-        </form>
-      }
-      @case ('access') {
-        <app-private-access
-          [token]="privateToken"
-          [name]="privateName"
-          [admin]="true"
-          [groupName]="group()?.name ?? ''"
-        /><button appButton class="btn btn-secondary w-full" type="button" (click)="close()">
-          Já guardei o acesso · Fechar
-        </button>
-      }
       @default {
         @if (dialog() === 'remove') {
           <p>
             Remover <strong>{{ selectedParticipant?.name }}</strong> do grupo?
           </p>
           <p class="muted">
-            O acesso privado dessa pessoa será invalidado e todas as restrições relacionadas serão
-            removidas.
-          </p>
-        } @else if (dialog() === 'rotate') {
-          <p>
-            Emitir uma nova chave para <strong>{{ selectedParticipant?.name }}</strong>?
-          </p>
-          <p class="muted">
-            A chave anterior deixará de funcionar imediatamente. Entregue a nova chave em
-            particular.
+            Sua participação e todas as restrições relacionadas serão removidas. Sua conta permanece
+            intacta.
           </p>
         } @else if (dialog() === 'restriction-remove') {
           <p>
@@ -329,7 +275,7 @@
           </p>
           <p>
             O sorteio é definitivo e não poderá ser realizado novamente. Depois dele, não será
-            possível adicionar ou remover participantes, reemitir chaves ou alterar restrições.
+            possível adicionar ou remover participantes ou alterar restrições.
           </p>
           <p class="muted">
             Os pares não serão mostrados aqui. Cada pessoa terá seu próprio segredo para revelar.
@@ -358,9 +304,7 @@
                 ? 'Aguarde…'
                 : dialog() === 'draw'
                   ? 'Confirmar sorteio definitivo'
-                  : dialog() === 'rotate'
-                    ? 'Reemitir chave'
-                    : 'Confirmar remoção'
+                  : 'Confirmar remoção'
             }}
           </button>
         </div>

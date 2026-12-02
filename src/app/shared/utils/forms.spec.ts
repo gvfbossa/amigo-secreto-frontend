@@ -7,17 +7,16 @@ import {
   participantForm,
   passwordValidators,
 } from './forms';
-import { participationLink, individualLink } from './links';
+import { participationLink } from './links';
 import { remainingTime, CountdownComponent } from '../components/countdown.component';
 import { fakeAsync, tick } from '@angular/core/testing';
 import { EventDatePipe } from '../pipes/event-date.pipe';
 describe('Formulários e contratos', () => {
-  it('exige nome, organizador e data, preservando valores opcionais sem convertê-los em zero', () => {
+  it('exige nome e data, preservando valores opcionais sem convertê-los em zero', () => {
     const form = eventForm();
     expect(form.invalid).toBeTrue();
     form.patchValue({
       name: '  Natal  ',
-      organizerName: 'Ana',
       eventDate: '2100-12-25',
       minGiftAmount: '',
       maxGiftAmount: '',
@@ -25,7 +24,6 @@ describe('Formulários e contratos', () => {
     expect(form.valid).toBeTrue();
     expect(groupInput(form)).toEqual({
       name: '  Natal  ',
-      organizerName: 'Ana',
       eventDate: '2100-12-25',
       minGiftAmount: null,
       maxGiftAmount: null,
@@ -38,8 +36,6 @@ describe('Formulários e contratos', () => {
     const f = eventForm();
     f.controls.name.setValue('   ');
     expect(f.controls.name.invalid).toBeTrue();
-    f.controls.organizerName.setValue('x'.repeat(101));
-    expect(f.controls.organizerName.invalid).toBeTrue();
     f.controls.location.setValue('x'.repeat(251));
     expect(f.controls.location.invalid).toBeTrue();
     f.controls.description.setValue('x'.repeat(2001));
@@ -74,13 +70,10 @@ describe('Formulários e contratos', () => {
   });
   it('permite sugestões opcionais e limita os textos da participação', () => {
     const f = participantForm();
-    f.controls.name.setValue('Lia');
     expect(f.valid).toBeTrue();
     f.controls.giftSuggestions.setValue('x'.repeat(2001));
     expect(f.invalid).toBeTrue();
     f.controls.giftSuggestions.reset();
-    f.controls.name.setValue('  ');
-    expect(f.invalid).toBeTrue();
   });
 });
 describe('Links e datas', () => {
@@ -88,10 +81,6 @@ describe('Links e datas', () => {
     expect(participationLink('http://localhost:4200', 'grupo')).toBe(
       'http://localhost:4200/grupos/grupo',
     );
-  });
-  it('nunca inclui uma credencial na URL individual', () => {
-    expect(individualLink('http://localhost:4200')).toBe('http://localhost:4200/meu-segredo');
-    expect(individualLink('http://localhost:4200')).not.toContain('#');
   });
   it('calcula dias, horas e minutos usando início do dia local', () => {
     expect(remainingTime('2100-12-25', new Date(2100, 11, 23, 12, 15).getTime())).toEqual({

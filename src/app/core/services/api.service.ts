@@ -8,11 +8,10 @@ import {
   GroupInput,
   IndividualResult,
   Participant,
-  ParticipantAccess,
   ParticipantInput,
   Restriction,
   RestrictionInput,
-  Session,
+  MyGroups,
 } from '../models/api.models';
 
 @Injectable({ providedIn: 'root' })
@@ -28,10 +27,7 @@ export class ApiService {
     return this.http.get<Group>(this.group(id));
   }
   join(id: string, input: ParticipantInput) {
-    return this.http.post<ParticipantAccess>(`${this.group(id)}/participants`, input);
-  }
-  login(id: string, password: string) {
-    return this.http.post<Session>(`${this.group(id)}/admin/sessions`, { password });
+    return this.http.post<Participant>(`${this.group(id)}/participants`, input);
   }
   adminGroup(id: string) {
     return this.http.get<Group>(`${this.group(id)}/admin`);
@@ -39,23 +35,11 @@ export class ApiService {
   update(id: string, input: GroupInput) {
     return this.http.put<Group>(`${this.group(id)}/admin`, input);
   }
-  logout(id: string) {
-    return this.http.delete<void>(`${this.group(id)}/admin/sessions/current`);
-  }
   participants(id: string) {
     return this.http.get<Participant[]>(`${this.group(id)}/admin/participants`);
   }
-  addParticipant(id: string, input: ParticipantInput) {
-    return this.http.post<ParticipantAccess>(`${this.group(id)}/admin/participants`, input);
-  }
   removeParticipant(id: string, participantId: number) {
     return this.http.delete<void>(`${this.group(id)}/admin/participants/${participantId}`);
-  }
-  rotate(id: string, participantId: number) {
-    return this.http.post<{ token: string }>(
-      `${this.group(id)}/admin/participants/${participantId}/token`,
-      null,
-    );
   }
   restrictions(id: string) {
     return this.http.get<Restriction[]>(`${this.group(id)}/admin/restrictions`);
@@ -69,7 +53,10 @@ export class ApiService {
   draw(id: string) {
     return this.http.post<Group>(`${this.group(id)}/admin/draw`, null);
   }
-  result() {
-    return this.http.get<IndividualResult>(`${API_BASE}/me/result`);
+  mine() {
+    return this.http.get<MyGroups>(`${API_BASE}/me/groups`);
+  }
+  result(id: string) {
+    return this.http.get<IndividualResult>(`${this.group(id)}/result`);
   }
 }

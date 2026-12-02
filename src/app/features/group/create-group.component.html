@@ -11,32 +11,21 @@
     <span class="eyebrow">Primeira missão concluída</span>
     <h1>Seu grupo está pronto!</h1>
     <p class="page-lead">{{ group.name }} já tem um lugar reservado na magia do Natal.</p>
-    <div appCard class="card"><app-invite [groupId]="group.id" [groupName]="group.name" /></div>
-    <app-notice [message]="history.warning()" kind="info" />
-    <div appCard class="card">
-      <app-admin-access [groupId]="group.id" [groupName]="group.name" />
-    </div>
-    @if (individual(); as access) {
-      <div appCard class="card organizer-individual">
-        <h2>Seu amigo secreto</h2>
-        <app-private-access
-          [token]="access.token"
-          [name]="access.participant.name"
-          [groupName]="group.name"
-          [phone]="individualPhone"
-        />
+    <div class="card"><app-invite [groupId]="group.id" [groupName]="group.name" /></div>
+    <div class="card">
+      <h2>Agora é com você</h2>
+      <p>Sua conta já organiza este grupo. Convide a turma e acompanhe as participações.</p>
+      <div class="button-row">
+        <a class="btn btn-primary" [routerLink]="['/grupos', group.id, 'admin']"
+          >Administrar grupo</a
+        >
+        @if (joined()) {
+          <a class="btn btn-secondary" [routerLink]="['/grupos', group.id, 'resultado']"
+            >Meu amigo secreto</a
+          >
+        }
       </div>
-    }
-    <div appCard class="card subtle-card">
-      <app-icon name="shield" />
-      <div>
-        <h3>Agora você é o organizador</h3>
-        <p>
-          Guarde o endereço administrativo e a senha que você escolheu. Use-os para gerenciar o
-          grupo e realizar o sorteio.
-        </p>
-        <a class="text-link" routerLink="/meus-grupos">Administrar meus grupos</a>
-      </div>
+      <a class="text-link" routerLink="/meus-grupos">Meus grupos</a>
     </div>
   </section>
 } @else {
@@ -55,12 +44,12 @@
       <div class="aside-note">
         <app-icon name="lock" />
         <p>
-          A senha é só sua. Cada participante terá uma chave individual para descobrir o próprio
-          amigo secreto.
+          Uma conta para todos os seus encontros. Cada participante consulta somente o próprio
+          resultado.
         </p>
       </div>
     </aside>
-    <div appCard class="card form-card">
+    <div class="card form-card">
       <div class="form-heading">
         <span class="mini-icon"><app-icon name="gift" /></span>
         <div>
@@ -73,44 +62,6 @@
       <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
         <fieldset [disabled]="busy()">
           <app-event-fields [form]="form" />
-          <div class="field password-section">
-            <label for="admin-password">Senha administrativa <span>*</span></label>
-            <div class="password-input">
-              <input
-                id="admin-password"
-                [formControl]="password"
-                [type]="visible() ? 'text' : 'password'"
-                autocomplete="new-password"
-                placeholder="Escolha uma senha para o grupo"
-                aria-describedby="password-hint"
-              /><button
-                type="button"
-                class="icon-button"
-                [attr.aria-label]="visible() ? 'Ocultar senha' : 'Mostrar senha'"
-                (click)="visible.set(!visible())"
-              >
-                <app-icon [name]="visible() ? 'eyeOff' : 'eye'" />
-              </button>
-            </div>
-            <small id="password-hint" class="muted"
-              >A senha não é alterada ao digitar ou colar. Guarde-a: não há recuperação.</small
-            >
-            <ul class="password-requirements" aria-label="Requisitos da senha">
-              @for (rule of requirements; track rule.label) {
-                <li [class.met]="rule.met">
-                  <app-icon [name]="rule.met ? 'check' : 'lock'" [size]="15" />
-                  <span
-                    ><span class="sr-only">{{ rule.met ? 'Atendido: ' : 'Pendente: ' }}</span
-                    >{{ rule.label }}</span
-                  >
-                </li>
-              }
-            </ul>
-            <small class="muted" role="status"
-              >{{ requirementsMet }} de 6 requisitos atendidos.</small
-            >
-            <app-field-error [control]="password" />
-          </div>
           <label class="organizer-choice"
             ><input type="checkbox" [formControl]="participate" />Também quero participar do amigo
             secreto</label
@@ -118,7 +69,6 @@
           @if (participate.value) {
             <section class="organizer-fields" aria-label="Sua participação no grupo">
               <app-participant-fields [form]="participant" />
-              <app-phone-field [control]="phone" />
             </section>
           }
         </fieldset>
@@ -135,7 +85,8 @@
           }
         </button>
         <p class="form-caption">
-          <app-icon name="shield" [size]="15" />O grupo é gratuito e não precisa de conta.
+          <app-icon name="shield" [size]="15" />Organizado por {{ auth.state.user()?.name }}. O
+          grupo é gratuito.
         </p>
       </form>
     </div>

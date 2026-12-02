@@ -2,6 +2,14 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { FormGroup } from '@angular/forms';
 import { ApiError } from '../../core/models/api.models';
 const messages: Record<string, string> = {
+  INVALID_CREDENTIALS: 'E-mail ou senha inválidos.',
+  UNAUTHORIZED: 'Sua sessão expirou. Entre novamente para continuar.',
+  CSRF_INVALID: 'A proteção da sessão foi atualizada. Confira os dados antes de tentar novamente.',
+  SESSION_CHANGED: 'Sua conta mudou. Atualize os dados antes de continuar.',
+  EMAIL_UNAVAILABLE:
+    'Não foi possível cadastrar este e-mail. Confira os dados ou entre na sua conta.',
+  ALREADY_PARTICIPATING: 'Você já participa deste grupo. Acesse-o em Meus grupos.',
+  NOT_PARTICIPATING: 'Você não participa deste grupo. Entre pelo convite para participar.',
   GROUP_DRAWN:
     'O sorteio já foi realizado. A lista de participantes e as restrições estão fechadas.',
   PARTICIPANT_LIMIT: 'Este grupo chegou ao limite de 200 participantes.',
@@ -26,7 +34,7 @@ export function apiError(error: unknown): Partial<ApiError> {
 }
 export function errorMessage(error: unknown, form?: FormGroup): string {
   if (!(error instanceof HttpErrorResponse))
-    return 'Não foi possível concluir. Tente novamente em instantes.';
+    return 'Não foi possível confirmar a operação. Atualize os dados antes de tentar novamente.';
   const data = apiError(error);
   if (form && Array.isArray(data.errors))
     for (const e of data.errors) {
@@ -35,11 +43,9 @@ export function errorMessage(error: unknown, form?: FormGroup): string {
       control?.markAsTouched();
     }
   if (error.status === 0)
-    return 'Não conseguimos conectar ao servidor. Confira sua conexão e tente novamente. Se você enviou um cadastro, confirme com o organizador antes de repeti-lo.';
+    return 'Não conseguimos conectar ao servidor. Confira sua conexão e tente novamente. Se enviou uma alteração, confira o resultado antes de tentar novamente.';
   if (error.status >= 500)
     return 'O servidor não conseguiu concluir a solicitação. Atualize os dados antes de repetir uma alteração.';
-  if (error.status === 401)
-    return 'Acesso inválido ou expirado. Entre novamente com suas credenciais.';
   if (data.code && messages[data.code]) return messages[data.code];
   return 'Não foi possível concluir. Confira os dados e tente novamente.';
 }

@@ -8,16 +8,6 @@ import { FieldErrorComponent } from './field-error.component';
   imports: [ReactiveFormsModule, FieldErrorComponent],
   template: ` <div [formGroup]="form" class="form-grid">
     <div class="field full">
-      <label for="participant-name">Nome do participante <span>*</span></label
-      ><input
-        id="participant-name"
-        formControlName="name"
-        maxlength="100"
-        autocomplete="name"
-        placeholder="Como você quer aparecer no grupo?"
-      /><app-field-error [control]="form.controls.name" />
-    </div>
-    <div class="field full">
       <label for="suggestions">Sugestões de presentes <small>opcional</small></label
       ><textarea
         id="suggestions"

@@ -13,7 +13,12 @@ import { IconComponent } from './icon.component';
   selector: 'app-modal',
   standalone: true,
   imports: [IconComponent],
-  template: `<dialog #dialog aria-labelledby="dialog-title" (cancel)="cancel($event)">
+  template: `<dialog
+    #dialog
+    aria-labelledby="dialog-title"
+    (cancel)="cancel($event)"
+    (keydown)="trapFocus($event)"
+  >
     <div class="dialog-header">
       <h2 id="dialog-title">{{ title }}</h2>
       <button
@@ -39,6 +44,37 @@ export class ModalComponent implements AfterViewInit, OnDestroy {
     this.previousFocus =
       document.activeElement instanceof HTMLElement ? document.activeElement : null;
     this.dialog.nativeElement.showModal();
+  }
+  trapFocus(event: KeyboardEvent): void {
+    if (event.key !== 'Tab' || event.ctrlKey || event.altKey || event.metaKey) return;
+    const dialog = this.dialog.nativeElement;
+    const controls = Array.from(
+      dialog.querySelectorAll<HTMLElement>(
+        'a[href],button,input:not([type="hidden"]),select,textarea,[tabindex]',
+      ),
+    ).filter((element) => {
+      const rect = element.getBoundingClientRect();
+      return (
+        element.tabIndex >= 0 &&
+        !element.matches(':disabled') &&
+        rect.width > 0 &&
+        rect.height > 0 &&
+        getComputedStyle(element).visibility !== 'hidden'
+      );
+    });
+    const first = controls[0],
+      last = controls.at(-1);
+    const active = document.activeElement;
+    if (!first || !last) {
+      event.preventDefault();
+      dialog.focus();
+    } else if (event.shiftKey && (active === first || active === dialog)) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (active === last || active === dialog)) {
+      event.preventDefault();
+      first.focus();
+    }
   }
   cancel(event: Event): void {
     event.preventDefault();

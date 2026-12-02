@@ -16,7 +16,6 @@ export interface Group {
 }
 export interface GroupInput {
   name: string;
-  organizerName: string;
   description: string | null;
   eventDate: string;
   location: string | null;
@@ -25,31 +24,47 @@ export interface GroupInput {
   address: string | null;
 }
 export interface CreateGroupInput extends GroupInput {
-  adminPassword: string;
-  organizerParticipant?: ParticipantInput | null;
+  participate?: boolean;
+  giftSuggestions?: string | null;
 }
 export interface CreatedGroup {
   group: Group;
   participationPath: string;
-  adminLoginPath: string;
-  organizerParticipant: ParticipantAccess | null;
+  organizerParticipant: Participant | null;
 }
 export interface ParticipantInput {
-  name: string;
   giftSuggestions: string | null;
 }
 export interface Participant extends ParticipantInput {
   id: number;
+  name: string;
   createdAt: string;
 }
-export interface ParticipantAccess {
-  participant: Participant;
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  createdAt: string;
+}
+export interface AuthResponse {
+  user: User;
+  expiresAt: string;
+}
+export interface LoginInput {
+  email: string;
+  password: string;
+}
+export interface RegisterInput extends LoginInput {
+  name: string;
+  passwordConfirmation: string;
+}
+export interface CsrfResponse {
+  headerName: string;
   token: string;
 }
-export interface Session {
-  accessToken: string;
-  tokenType: string;
-  expiresAt: string;
+export interface MyGroups {
+  administered: Group[];
+  participating: Group[];
 }
 export interface RestrictionInput {
   sourceId: number;

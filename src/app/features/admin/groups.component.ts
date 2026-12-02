@@ -1,134 +1,133 @@
-import { Component, signal } from '@angular/core';
+import { Component, DestroyRef, OnDestroy, OnInit, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import { AdminHistoryService } from '../../core/services/admin-history.service';
-import { CredentialsService } from '../../core/services/credentials.service';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ApiService } from '../../core/services/api.service';
-import { administrativeId } from '../../shared/utils/links';
+import { AuthService } from '../../core/services/auth.service';
+import { MyGroups } from '../../core/models/api.models';
+import { invitationId } from '../../shared/utils/links';
 import { errorMessage } from '../../shared/utils/errors';
-import { EmptyStateComponent } from '../../shared/components/empty-state.component';
+import { EventDatePipe } from '../../shared/pipes/event-date.pipe';
+import { LoadingComponent } from '../../shared/components/loading.component';
 import { NoticeComponent } from '../../shared/components/notice.component';
-import { IconComponent } from '../../shared/components/icon.component';
 @Component({
-  selector: 'app-admin-groups',
+  selector: 'app-my-groups',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, EmptyStateComponent, NoticeComponent, IconComponent],
-  template: `<section class="container page-section history-page">
-    <span class="eyebrow">Seus encontros, neste navegador</span>
-    <h1>Administrar meus grupos</h1>
-    <p>Volte aos grupos que você criou ou administrou aqui. Sua senha não fica neste histórico.</p>
-    <app-notice [message]="history.warning()" kind="info" /><app-notice [message]="error()" />
-    @if (!history.groups().length) {
-      <div class="card">
-        <app-empty-state
-          icon="gift"
-          title="Sua próxima missão começa aqui"
-          message="Seus grupos aparecerão neste navegador depois de criar um grupo ou entrar na administração."
-        >
-          <a class="btn btn-primary" routerLink="/criar-grupo">Criar meu grupo</a></app-empty-state
-        >
-      </div>
+  imports: [ReactiveFormsModule, RouterLink, EventDatePipe, LoadingComponent, NoticeComponent],
+  template: ` <section class="container page-section history-page">
+    <span class="eyebrow">Todos os seus encontros</span>
+    <h1>Meus grupos</h1>
+    <p>Olá, {{ auth.state.user()?.name }}. Sua próxima boa lembrança está por aqui.</p>
+    <a class="btn btn-primary" routerLink="/criar-grupo">Criar meu grupo</a>
+    <app-notice [message]="error()" />
+    @if (loading()) {
+      <app-loading />
+    } @else if (groups(); as list) {
+      @for (category of categories; track category.key) {
+        <section class="my-group-section">
+          <h2>{{ category.title }}</h2>
+          @if (!list[category.key].length) {
+            <div class="card">
+              <p>{{ category.empty }}</p>
+            </div>
+          } @else {
+            <ul class="history-list">
+              @for (group of list[category.key]; track group.id) {
+                <li class="card">
+                  <div>
+                    <h3>{{ group.name }}</h3>
+                    <p class="small muted">
+                      {{ group.eventDate | eventDate }} · {{ group.participantCount }} participantes
+                    </p>
+                    <span class="status-badge" [class.drawn]="group.status === 'DRAWN'">{{
+                      group.status === 'OPEN' ? 'Inscrições abertas' : 'Sorteio realizado'
+                    }}</span>
+                  </div>
+                  <a
+                    class="btn btn-secondary btn-sm"
+                    [routerLink]="[
+                      '/grupos',
+                      group.id,
+                      category.key === 'administered' ? 'admin' : 'resultado',
+                    ]"
+                    >{{ category.key === 'administered' ? 'Administrar' : 'Meu amigo secreto' }}</a
+                  >
+                </li>
+              }
+            </ul>
+          }
+        </section>
+      }
     } @else {
-      <ul class="history-list">
-        @for (group of history.groups(); track group.id) {
-          <li class="card">
-            <div>
-              <h2>{{ group.name }}</h2>
-              <p class="small muted">Disponível neste navegador</p>
-            </div>
-            <div class="button-row">
-              <button
-                class="btn btn-primary btn-sm"
-                type="button"
-                [disabled]="!!busy()"
-                (click)="open(group.id)"
-              >
-                Administrar
-              </button>
-              <button
-                class="icon-button"
-                type="button"
-                [attr.aria-label]="'Remover ' + group.name + ' do histórico'"
-                (click)="history.forget(group.id)"
-              >
-                <app-icon name="trash" />
-              </button>
-            </div>
-          </li>
-        }
-      </ul>
-      <p class="small muted">
-        Remover desta lista não exclui o grupo nem altera seus participantes.
-      </p>
+      <button class="btn btn-secondary" (click)="load()">Tentar novamente</button>
     }
     <section class="card other-group">
-      <h2>Acessar outro grupo</h2>
-      <form (submit)="$event.preventDefault(); openOther()" novalidate>
-        <label for="other-group">Link ou identificador do grupo</label>
-        <input
-          id="other-group"
-          [formControl]="identifier"
-          spellcheck="false"
-          autocomplete="off"
-          placeholder="Cole seu link administrativo ou UUID"
-        />
+      <h2>Recebeu um convite?</h2>
+      <p>
+        Abra o link enviado pelo organizador ou cole-o aqui. Sua participação só será confirmada por
+        você.
+      </p>
+      <form (submit)="$event.preventDefault(); openInvite()" novalidate>
+        <label for="invitation">Link ou identificador do grupo</label
+        ><input id="invitation" [formControl]="identifier" autocomplete="off" spellcheck="false" />
         @if (invalidId()) {
           <small class="field-error" role="alert"
-            >Informe um UUID válido ou um link deste site para o grupo.</small
+            >Informe um identificador válido ou um convite deste site.</small
           >
         }
-        <div class="button-row">
-          <button class="btn btn-secondary" type="submit" [disabled]="!!busy()">Continuar</button>
-          <a class="text-link" routerLink="/organizador">Entrar com minha senha</a>
-        </div>
+        <button class="btn btn-secondary" type="submit">Ver convite</button>
       </form>
     </section>
   </section>`,
 })
-export class AdminGroupsComponent {
+export class MyGroupsComponent implements OnInit, OnDestroy {
+  readonly groups = signal<MyGroups | null>(null);
+  readonly loading = signal(true);
+  readonly error = signal('');
   readonly identifier = new FormControl('', { nonNullable: true });
   readonly invalidId = signal(false);
-  readonly error = signal('');
-  readonly busy = signal('');
+  readonly categories = [
+    {
+      key: 'administered',
+      title: 'Grupos que organizo',
+      empty: 'Você ainda não organiza nenhum grupo. Que tal reunir sua turma?',
+    },
+    {
+      key: 'participating',
+      title: 'Grupos dos quais participo',
+      empty: 'Você ainda não participa de um grupo. Peça o convite ao organizador.',
+    },
+  ] as const;
   constructor(
-    readonly history: AdminHistoryService,
-    private credentials: CredentialsService,
     private api: ApiService,
+    readonly auth: AuthService,
     private router: Router,
+    private destroyRef: DestroyRef,
   ) {}
-  async openOther(): Promise<void> {
-    const id = administrativeId(this.identifier.value, window.location.origin);
-    this.invalidId.set(!id);
-    if (id) await this.open(id);
+  ngOnInit(): void {
+    void this.load();
   }
-  async open(id: string): Promise<void> {
-    if (this.busy()) return;
-    this.busy.set(id);
+  async load(): Promise<void> {
+    this.loading.set(true);
     this.error.set('');
-    const session = !!this.credentials.adminToken(id);
     try {
-      const group = await firstValueFrom(
-        session ? this.api.adminGroup(id) : this.api.publicGroup(id),
+      this.groups.set(
+        await firstValueFrom(this.api.mine().pipe(takeUntilDestroyed(this.destroyRef))),
       );
-      // Consultar um UUID público não o transforma em grupo administrado; só atualizar nome já conhecido.
-      if (session || this.history.groups().some((item) => item.id === group.id))
-        this.history.remember(group);
-      await this.router.navigate(
-        session ? ['/grupos', id, 'admin'] : ['/grupos', id, 'admin', 'entrar'],
-      );
-    } catch (e) {
-      if (e instanceof HttpErrorResponse && e.status === 401)
-        await this.router.navigate(['/grupos', id, 'admin', 'entrar']);
-      else
-        this.error.set(
-          e instanceof HttpErrorResponse && e.status === 404
-            ? 'Este grupo não foi encontrado. Você pode conferir o identificador ou remover apenas o registro do histórico.'
-            : errorMessage(e),
-        );
+    } catch (error) {
+      this.groups.set(null);
+      this.error.set(errorMessage(error));
     } finally {
-      this.busy.set('');
+      this.loading.set(false);
     }
+  }
+  openInvite(): void {
+    const id = invitationId(this.identifier.value, window.location.origin);
+    this.invalidId.set(!id);
+    if (id) void this.router.navigate(['/grupos', id]);
+  }
+  ngOnDestroy(): void {
+    this.groups.set(null);
   }
 }

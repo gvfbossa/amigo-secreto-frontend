@@ -1,137 +1,89 @@
 # Operação Noel
 
-MVP de amigo secreto de Natal, com criação de grupos, inscrições por convite, administração por grupo e revelação individual animada. Frontend integrado exclusivamente aos contratos de `FRONTEND_HANDOFF.md` e `openapi.json`, preservados na raiz.
+Frontend Angular standalone para amigo secreto: **uma conta por pessoa**, com e-mail/senha, para organizar e participar de vários grupos. A mesma conta consulta apenas seus próprios resultados. Identidade natalina, Noel/rena, fontes, paleta, presente dourado e responsividade foram preservados.
 
-## Stack e pré-requisitos
+## Execução local
 
-- Node.js **22.13.1** e npm **10.9.2**, usados nesta entrega. Angular 20 também aceita Node `^20.19.0`, `^22.12.0` ou `>=24`.
-- Angular **20**, TypeScript strict, componentes standalone, Router, Reactive Forms, Signals, HttpClient e RxJS.
-- Tailwind CSS **4**, Lucide (`@lucide/angular`), fontes Poppins e Playfair Display locais via Fontsource.
-- `qrcode` para gerar convites localmente. Não há serviços externos de imagens, fontes ou QR Code.
-- Backend existente em **http://127.0.0.1:8080**, iniciado separadamente, por exemplo pela IDE. O helper opcional de integração inicia um JAR já compilado com banco novo em memória e não modifica o repositório do backend.
-- Chrome/Chromium para testes. Foi usado o Google Chrome instalado em `/usr/bin/google-chrome`.
-
-## Instalação e execução local
-
-No diretório atual:
+Node 22.13.1/npm 10.9.2, Angular 20.3, TypeScript strict, Tailwind 4, RxJS/Signals, Lucide, fontes locais e QR Code local. Nenhuma dependência nova foi adicionada nesta refatoração.
 
 ```bash
 npm ci
 npm start
 ```
 
-Abra **http://127.0.0.1:4200**. Mantenha o backend executando na porta 8080.
+Desenvolvimento em `http://127.0.0.1:4200`, proxy existente `/api/**` para `http://127.0.0.1:8080`. Iniciar separadamente backend atual com H2 **novo e descartável**; não abrir a V1 nova contra bancos anteriores. Não reutilizar base/servidor de produção. Configurações de ambiente/proxy/Firebase e budgets permanecem intactos.
 
-O comando `npm start` configura host `127.0.0.1`, porta `4200` e `proxy.conf.json`. O proxy encaminha `/api/**` a `http://127.0.0.1:8080`, sem remover `/api`. A base lógica `/api/v1` fica em `src/app/core/config/product.ts`. Não é preciso habilitar cookies ou configurar CORS para usar esse proxy.
+API_BASE de produção continua `https://api.amigosecreto.bossawebsolutions.com.br/api/v1`. **Não publicar no web.app**: cookies SameSite=Lax exigem frontend HTTPS no mesmo site da API, sob `bossawebsolutions.com.br`. Nome do domínio personalizado será definido/configurado depois de aprovação. CORS precisa da origem HTTPS exata; não usar cookies de terceiros, Bearer ou armazenamento de credenciais como contorno.
 
-Os links usam a origem atual do navegador. Um link com `127.0.0.1` ou `localhost` funciona na própria máquina; o acesso por outro celular exige uma configuração de rede futura. Não foi realizado deploy ou exposição da máquina na rede.
+## Bloqueio de integração identificado
 
-## Como utilizar
+A versão atual do backend remove o cookie CSRF em respostas autenticadas, inclusive `GET /auth/me`, e invalida o token que a SPA deve manter em memória. Operações administrativas consecutivas falham com `403 CSRF_INVALID`. Há reprodução isolada, sem o Angular/proxy, em `tests/support/diagnose-backend-csrf.py`; resultado sanitizado em `auth-review/validation/backend-csrf-contract-result.json`. Nenhum controle foi desligado, nenhuma escrita foi repetida automaticamente e nenhum arquivo do backend foi alterado. **A aprovação integrada/publicação depende de corrigir esse defeito no backend em tarefa autorizada.** Consultar o relatório de autenticação do frontend para resultados efetivos e reprodução.
 
-1. Crie um grupo, definindo opcionalmente faixa de presentes, local e endereço. Você pode se inscrever como participante na mesma criação. Guarde a senha administrativa e o link de administração.
-2. Copie o convite público ou compartilhe manualmente pelo WhatsApp. O QR Code contém exclusivamente o endereço público.
-3. Cada participante entra com nome e sugestões opcionais e guarda seu link secreto. Pode abrir uma mensagem para si no WhatsApp; o telefone é opcional e fica somente em memória.
-4. Entre na administração, revise participantes e adicione restrições direcionais, se necessário.
-5. Com pelo menos três pessoas, confirme o sorteio definitivo.
-6. Avise a turma manualmente. Cada pessoa acessa `/meu-segredo` com sua chave e revela seu próprio resultado.
+O OpenAPI copiado também declara indevidamente parâmetro query `token` em GET `/auth/csrf`; código/HTTP real aceitam a chamada sem query, como documentado no handoff. O cliente não envia query de autenticação. O arquivo foi preservado como exportação recebida; a divergência foi registrada para avaliação do backend.
 
-**Acessos independentes:** o convite é público; o link administrativo identifica o grupo e exige senha; o link individual é pessoal e secreto. O link individual usa `/meu-segredo#CHAVE`, com captura e remoção antecipada do fragmento antes do Router; a API recebe a chave apenas no cabeçalho Bearer. Também é possível entrar manualmente em `/meu-segredo`. Chaves e sessões não são persistidas pelo aplicativo.
+## Fluxos e rotas
 
-## Testes
+| Rota | Uso |
+| --- | --- |
+| `/` | Home pública, explicação do fluxo por conta |
+| `/entrar` | Login global, e-mail/senha |
+| `/cadastro` | Nome/e-mail/senha/confirmação; autentica automaticamente |
+| `/meus-grupos` | Grupos que organizo e grupos dos quais participo, fonte exclusiva no backend |
+| `/criar-grupo` | Criação autenticada, participação opcional desmarcada por padrão |
+| `/grupos/:groupId` | Convite público; login/cadastro retornam aqui, sem inscrever automaticamente |
+| `/grupos/:groupId/admin` | Administração pelo proprietário, autorização efetiva no backend |
+| `/grupos/:groupId/resultado` | Resultado da própria participação, fechado por padrão |
+| demais | Página não encontrada, sem compatibilidade com acessos antigos |
+
+Cadastro/login aceitam somente destinos internos conhecidos em returnTo; IDs validados e URLs externas/queries/fragmentos/codificações suspeitas recusados. Guard espera a verificação da sessão; conteúdo protegido só é criado quando autenticado. Falha temporária apresenta tentativa de reconexão, preservando identidade conhecida e cookie, sem fingir logout. 401 limpa estado privado; 403 de permissão/participação não faz logout. Logout só é informado como concluído após revogação confirmada.
+
+O convite público usa `/grupos/UUID`, nunca participationPath da API como URL HTML. Link/QR/WhatsApp convencional contêm somente esse convite. Sem telefone, senha por grupo, chave individual, segredo em fragmento, reemissão, adição manual sem conta ou histórico administrativo local. Somente a chave legada `operacao-noel.admin-groups.v1` é removida no início; outros dados do navegador não são apagados.
+
+## Sessão, cookies e CSRF
+
+AuthService centraliza inicialização via GET `/auth/me`, cadastro/login/logout e estado reativo: unchecked/authenticated/anonymous/unavailable. Identidade/expiração ficam em memória; conta é revalidada ao voltar à janela. Sessão real é cookie **HttpOnly**, host-only, Secure/Lax em produção, expiração absoluta até 30 dias. Sem JWT, refresh ou renovação artificial. Browser gerencia persistência; aplicativo não lê cookies nem armazena senhas, sessão, CSRF ou resultados em localStorage/sessionStorage/IndexedDB/URL.
+
+ApiInterceptor verifica origem, porta e rotas exatas da API configurada, sem prefixos ingênuos, e usa withCredentials somente nelas. Authorization e headers de segurança não acompanham destinos externos ou semelhantes. ApiSecurityService obtém GET `/auth/csrf` com credentials, guarda somente token mascarado em memória e o envia por X-CSRF-TOKEN em mutações. Bootstrap concorrente compartilhado; mutações serializadas, inclusive renovação após login/cadastro/logout. Escritas pendentes de uma identidade anterior são recusadas após transição, e leituras antigas não apagam sessão nova nem entregam dados privados da conta anterior.
+
+CSRF_INVALID invalida o token e tenta renovar uma vez, **sem repetir POST/PUT/DELETE**. Não há loops ou retentativa automática de escrita em rede/5xx. Chamadas têm timeout; resposta perdida exige conferir estado antes de tentar novamente. Sem logs de senha/cookie/CSRF ou cache offline/service worker. Respostas privadas não devem ser cacheadas por infraestrutura futura.
+
+## Regras preservadas
+
+Valores mínimo/máximo opcionais independentes, positivos até 9999999999.99 e duas casas; igualdade permitida e máximo ≥ mínimo. Vazio não vira zero, precisão inválida não é arredondada. Formatação BR centralizada. Endereço opcional independente do local, até 1000 UTF-16; Maps codificado exclusivamente no frontend, nova aba com noopener/noreferrer. PUT substitui opcionais: reenviar os que devem permanecer.
+
+Senha de cadastro: oito pontos de código Unicode, maiúscula/minúscula/dígito/pontuação ou símbolo, Unicode bem formado e até 72 bytes UTF-8. Confirmação exata; nenhum trim/normalização/truncamento. Checklist dinâmico, mostrar/ocultar, colagem e gerenciadores permitidos. Login não reaplica complexidade. E-mail não é apresentado como verificado. Sem recuperação/troca de senha ou confirmação de e-mail.
+
+Participação exige confirmação explícita, só envia sugestões e usa a conta da sessão. Organizador participante é inscrito na mesma criação; não há segunda chamada. Grupo OPEN aceita até 200; sorteio exige 3, é definitivo, respeita restrições direcionais e impossibilidade sem gravação parcial. Após DRAWN, composição/restrições/sorteio congelam, evento permanece editável. Administração não consulta pares/resultados de terceiros. Revelação própria segue oculta até a ação do usuário; fechar/sair/expirar sessão remove dados da interface.
+
+## Testes e build
 
 ```bash
 npm test
-npm run test:watch
 npm run test:e2e
+npm run build -- --configuration production
 ```
 
-- `npm test`: testes Jasmine/Karma em Chrome headless; não precisa do backend.
-- `npm run test:e2e`: suíte Playwright com cenários de contratos simulados, responsividade e **backend real**. Inicia o frontend se necessário ou reutiliza a porta 4200. Cria um grupo com prefixo `TESTE FRONTEND E2E`, participantes fictícios e sorteio definitivo. Não utiliza grupos existentes. Cada execução integrada cria grupos novos; a API não permite excluir grupos. Utilize exclusivamente uma base de desenvolvimento descartável.
-- Os testes de navegador incluem leitura efetiva do QR Code e auditorias Axe de acessibilidade WCAG A/AA. Usam Chrome já instalado, sem baixar outro navegador.
-- Caso o Chrome esteja em outro lugar, defina `CHROME_BIN` com o caminho do executável antes do comando. O padrão deste ambiente é `/usr/bin/google-chrome`.
-- Evidências locais são geradas em `tests/artifacts/` e `mel-review/`, ignorados pelo Git. Traces, vídeos e screenshots automáticos de falha estão desativados para evitar registrar senhas e chaves. As capturas explícitas contêm somente páginas públicas ou dados fictícios, sem chaves.
+Unitários Jasmine/Karma/Chrome; E2E Playwright/Chrome instalado e Axe. O comando E2E inicia stack próprio na porta **4300**, backend JAR somente leitura em porta aleatória e H2 novo em memória. Não reutiliza nem encerra serviços existentes, inclusive backend da IDE/servidor 4200. Exige JAR já compilado em `../../backend/amigo-secreto/target/amigo-secreto-1.0.0.jar`; não modifica o backend. Proxy temporário fica em auth-review e é removido; CORS autoriza apenas a origem HTTP de teste no processo descartável. Processos próprios encerram ao terminar.
 
-## Build de produção
+A suíte completa mantém ativo o teste de integração que expõe o defeito descrito acima; não foi marcado como ignorado nem suas assertions foram removidas. Cenários de contrato simulado e testes reais são reportados separadamente. Mocks não representam aprovação da integração.
+
+Validação adicional do **frontend completo** com HTTPS e origens distintas do mesmo site:
 
 ```bash
-npm run build
+node tests/support/https-integration.cjs
+python3 tests/support/diagnose-backend-csrf.py
 ```
 
-Saída em `dist/`, conforme a configuração atual do Angular e do Firebase. A configuração Firebase e os ambientes existentes foram preservados. Este comando não publica a aplicação. O proxy é exclusivo do desenvolvimento.
+O harness HTTPS usa dist já compilado, certificado/perfil temporários, origens reservadas front.noel.test/api.noel.test e backend com Secure=true/CORS exato. Substitui API_BASE **somente nos bytes servidos em memória**, sem editar environment/dist, e impede chamadas à produção. Não configura DNS/Firebase/Nginx. Usa apenas Chrome/Playwright/OpenSSL já disponíveis. O diagnóstico separado registra somente status/código e atributos de cookies, sem valores.
 
-## Estrutura
+Build de produção gera `dist/`, sem publicação. Firebase Hosting, projeto, diretório/rewrite, ambientes e budgets foram preservados. Testes/reporters não geram traces/vídeos/screenshots automáticos de falha; capturas explícitas têm dados fictícios e nenhum segredo.
 
-```text
-src/app/
-  core/
-    config/          # Marca, base da API, padrões e descarte ao trocar grupo
-    guards/          # Proteção administrativa por grupo
-    interceptors/    # Authorization restrito à categoria de endpoint
-    models/          # DTOs reais da API
-    services/        # HTTP, credenciais em memória, clipboard
-  features/
-    home/            # Landing page
-    group/           # Criação e confirmação
-    participant/     # Consulta pública, inscrição e acesso privado
-    admin/           # Login, evento, participantes, restrições e sorteio
-    result/          # Acesso individual, expectativa e revelação
-  layouts/           # Cabeçalho, navegação móvel, conteúdo e rodapé
-  shared/
-    components/      # Botão, card, formulários, modal, feedback, convite, presente
-    pipes/           # Data brasileira sem deslocamento de dia
-    utils/           # Validações, erros e links
-public/themes/christmas/
-  noel-agent.svg     # Ilustração original do Noel e da rena
-  favicon.svg       # Ícone original de presente
-```
+## Organização e evidências
 
-## Rotas
+core: DTOs, AuthService/SessionStateService, ApiSecurityService, interceptor, guard e validação de destino; features: auth/home/group/participant/admin/result; layouts: navegação e conteúdo autenticado; shared: campos, erros, convite, presente, Maps/faixas/datas e modais. Angular standalone/DI por construtor, sem biblioteca adicional de estado.
 
-| Rota                            | Finalidade                          |
-| ------------------------------- | ----------------------------------- |
-| `/`                             | Landing page                        |
-| `/criar-grupo`                  | Criar grupo e receber convite       |
-| `/grupos/:groupId`              | Dados públicos e inscrição          |
-| `/meus-grupos`                  | Histórico administrativo local      |
-| `/organizador`                  | Login com UUID e senha do grupo     |
-| `/grupos/:groupId/admin/entrar` | Login do grupo identificado         |
-| `/grupos/:groupId/admin`        | Painel protegido                    |
-| `/meu-segredo`                  | Acesso individual com chave privada |
-| Demais caminhos                 | Página não encontrada               |
+Matriz responsiva mantém 320×568, 360×640, 390×844, 412×915, 430×932, 768×1024, 1024×768, 1280×720, 1440×900, 1920×1080, 390×700 e 360×560. Estados novos, vazios, erros, formulários e modais exercitados com screenshots, overflow, erros JS e Axe. Interações existentes de teclado/foco e revelação foram preservadas/adaptadas.
 
-Criação e inscrição exibem suas confirmações na mesma rota, preservando credenciais efêmeras fora do histórico. As funcionalidades carregam sob demanda.
+Relatório local: `RELATORIO_REFACTOR_AUTENTICACAO_FRONTEND.md`. Evidências: `auth-review/`, `tests/artifacts/`, relatórios anteriores `responsive-review/` e `mel-review/`; todos ignorados pelo Git. Consultar resultados efetivos, limitações e checklist no relatório. Auditoria automatizada não substitui Safari/iPhone/Android físicos, teclado virtual e leitores de tela.
 
-## Segurança e decisões
-
-- Tokens opacos, distintos, exclusivamente em `Authorization: Bearer`. O interceptor reconhece os endpoints privados exatos e não envia tokens a login, inscrições, consulta pública ou origens externas.
-- Sessões administrativas ficam apenas em memória, associadas ao grupo e ao `expiresAt`. Recarregar exige novo login. Logout tenta revogar a sessão no backend e sempre limpa a memória local; uma falha de revogação é informada.
-- Chaves individuais também ficam só em memória. O `localStorage` guarda exclusivamente UUID e nome dos grupos administrados (`operacao-noel.admin-groups.v1`), sem senhas ou tokens. Não há `sessionStorage`, analytics ou cache offline. A troca de acesso e a saída da área individual descartam o resultado.
-- O destinatário só entra no DOM depois de “Revelar”. “Fechar meu segredo” remove o nome e as sugestões da interface. Recarregar exige a chave e inicia com a surpresa oculta. Ocultação visual não substitui a autorização do backend.
-- Não há retentativa automática de escritas. Depois de falha administrativa, o estado é consultado novamente; se a confirmação falhar, novas escritas ficam bloqueadas até atualizar os dados.
-- Restrições são direcionais. Homônimos são distinguidos por ID nas listas e seleções. O painel não consulta resultados individuais.
-- A data é uma data civil. A contagem termina às **00:00 locais** do dia do evento, sem números negativos, e os temporizadores são liberados ao sair da tela.
-- A aparência usa variáveis semânticas em `src/styles.css`; marca e textos institucionais ficam em `core/config/product.ts`. Não há seletor de temas. Metadados estáticos do documento ficam em `src/index.html`.
-
-## Limitações conhecidas
-
-O MVP segue as limitações da API: sem recuperação ou troca de senha administrativa, reemissão de chave após o sorteio, exclusão de grupo, edição de participante, reabertura ou novo sorteio. O link secreto ou a chave devem ser guardados pelo participante. O WhatsApp apenas abre uma mensagem; o usuário confirma seu envio. Um organizador que emite uma chave conhece essa chave; não há promessa de sigilo contra quem a reteve.
-
-As ilustrações SVG originais são a versão funcional entregue; futuros mascotes em WebP/SVG podem substituir o arquivo atual. O QR Code usa uma dependência CommonJS pequena carregada sob demanda, explicitamente declarada no build. As fontes funcionam sem conexão externa após servir os assets locais.
-
-As auditorias automatizadas não substituem testes manuais em aparelhos reais e leitores de tela. Consulte o relatório local `RELATORIO_IMPLEMENTACAO_MELHORIAS_FRONTEND.md` e `mel-review/` para resultados e evidências desta etapa; ambos ficam fora dos commits.
-
-## Contratos das melhorias
-
-`minGiftAmount` e `maxGiftAmount` substituem `giftAmount`. São opcionais e independentes, positivos, com até duas casas decimais e teto de R$ 9.999.999.999,99; máximo não pode ser inferior ao mínimo. A edição administrativa reenvia todos os campos opcionais por ser um PUT substitutivo. `address` aceita até 1000 unidades UTF-16, é público para quem possui o convite e gera o link Maps somente no navegador.
-
-Senhas novas exigem oito pontos de código Unicode, maiúscula, minúscula, dígito decimal, pontuação/símbolo e até 72 bytes UTF-8 bem formados. O login não impõe a nova complexidade às senhas legadas. Não existe troca de senha.
-
-Para a suíte integrada, com a porta 8080 livre e o JAR atualizado já compilado no repositório irmão do backend, execute em outro terminal:
-
-```bash
-python3 tests/support/start-backend.py
-```
-
-O helper aborta se houver outro serviço na porta. Usa H2 novo em memória, escreve logs apenas em `mel-review/validation/` e encerra seu processo Java com Ctrl+C. Nunca o aponte para produção. Para testar somente os cenários simulados, utilize `npm run test:e2e -- improvements.spec.ts mel-responsive.spec.ts responsive.spec.ts`.
-
-A publicação deve ser coordenada com o backend do contrato atualizado: esta versão não envia o antigo campo `giftAmount`. Não há compatibilidade com uma API anterior que ainda exija esse campo. Nenhuma URL de produção, configuração Firebase ou budget foi alterado.
+Publicação futura: corrigir bloqueio do backend, repetir a suíte integrada completa, aprovar o frontend, configurar domínio HTTPS mesmo site e CORS exato, preparar base nova conforme procedimento do backend e publicar versões coordenadas. Nada foi publicado ou alterado na infraestrutura nesta tarefa.

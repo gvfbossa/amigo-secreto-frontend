@@ -19,13 +19,13 @@
               O sorteio ainda não foi realizado.<br />Assim que o organizador sortear, seu segredo
               estará aqui.
             </p>
-            <button appButton class="btn btn-primary" type="button" (click)="load()">
+            <button class="btn btn-primary" type="button" (click)="load()">
               <app-icon name="refresh" />Atualizar situação
             </button>
           } @else if (!revealed()) {
             <h2>Quem será seu amigo secreto?</h2>
             <p>Sua missão está guardada dentro deste presente.</p>
-            <button appButton class="btn btn-primary" type="button" (click)="reveal()">
+            <button class="btn btn-primary" type="button" (click)="reveal()">
               <app-icon name="gift" />Revelar meu amigo secreto
             </button>
           } @else if (r.recipient; as recipient) {
@@ -45,7 +45,7 @@
                 </div>
               }
             </div>
-            <button appButton class="btn btn-secondary" type="button" (click)="revealed.set(false)">
+            <button class="btn btn-secondary" type="button" (click)="revealed.set(false)">
               <app-icon name="eyeOff" />Fechar meu segredo
             </button>
           }
@@ -56,74 +56,30 @@
         </p>
       </div>
       <aside class="result-aside">
-        <div appCard class="card countdown-card">
+        <div class="card countdown-card">
           <span class="eyebrow">Contando os dias para celebrar</span>
           <h2>O encontro vem aí.</h2>
           <app-countdown [date]="r.event.eventDate" /><small class="muted"
             >Até o início do dia do evento, no seu fuso local.</small
           >
         </div>
-        <div appCard class="card">
+        <div class="card">
           <h3>Os detalhes da nossa missão</h3>
           <app-event-details [group]="r.event" />
           @if (r.event.description) {
             <p class="muted preserve-lines">{{ r.event.description }}</p>
           }
         </div>
-        <button type="button" class="text-button" (click)="changeAccess()">
-          <app-icon name="key" [size]="16" />Sair deste acesso
-        </button>
+        <a class="text-link" routerLink="/meus-grupos">Voltar a Meus grupos</a>
       </aside>
     </div>
   } @else {
-    <div class="login-page">
-      <div class="center-heading">
-        <span class="round-icon"><app-icon name="key" [size]="30" /></span
-        ><span class="eyebrow">Seu pequeno grande segredo</span>
-        <h1>Uma chave.<br /><em>Uma surpresa.</em></h1>
-        <p>Use a chave privada que você recebeu ao entrar no grupo.</p>
-      </div>
-      <div appCard class="card form-card">
-        <app-notice [message]="error()" />
-        <form (submit)="$event.preventDefault(); submit()" novalidate>
-          <div class="field">
-            <label for="participant-key">Chave privada do participante</label>
-            <div class="password-input">
-              <input
-                id="participant-key"
-                [formControl]="key"
-                [type]="visible() ? 'text' : 'password'"
-                autocomplete="off"
-                spellcheck="false"
-                placeholder="Cole sua chave pessoal aqui"
-                maxlength="43"
-              /><button
-                class="icon-button"
-                type="button"
-                [attr.aria-label]="visible() ? 'Ocultar chave' : 'Mostrar chave'"
-                (click)="visible.set(!visible())"
-              >
-                <app-icon [name]="visible() ? 'eyeOff' : 'eye'" />
-              </button>
-            </div>
-            @if (key.touched && key.invalid) {
-              <small class="field-error" role="alert"
-                >Informe sua chave completa de 43 caracteres.</small
-              >
-            }
-          </div>
-          <button appButton class="btn btn-primary w-full" type="submit">
-            <app-icon name="lock" />Acessar meu segredo
-          </button>
-        </form>
-        <div class="help-note">
-          <h3>Perdeu sua chave?</h3>
-          <p>
-            Antes do sorteio, peça uma nova ao organizador, em particular. Após o sorteio, não há
-            recuperação. A senha administrativa é um acesso diferente.
-          </p>
-        </div>
-      </div>
+    <div class="error-page">
+      <h1>Não foi possível abrir seu amigo secreto</h1>
+      <app-notice [message]="error()" /><button class="btn btn-secondary" (click)="load()">
+        Tentar novamente</button
+      ><a class="text-link" routerLink="/meus-grupos">Meus grupos</a
+      ><a class="text-link" [routerLink]="['/grupos', id]">Ver convite</a>
     </div>
   }
 </section>

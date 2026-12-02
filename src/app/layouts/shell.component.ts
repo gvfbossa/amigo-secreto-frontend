@@ -1,14 +1,25 @@
 import { ButtonComponent } from '../shared/components/button.component';
-import { Component, signal } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { RouterLink, RouterOutlet, Router, NavigationEnd } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
+import { AuthService } from '../core/services/auth.service';
+import { NoticeComponent } from '../shared/components/notice.component';
+import { errorMessage } from '../shared/utils/errors';
+import { NgTemplateOutlet } from '@angular/common';
 import { PRODUCT } from '../core/config/product';
 import { IconComponent } from '../shared/components/icon.component';
 @Component({
   selector: 'app-shell',
   standalone: true,
-  imports: [ButtonComponent, RouterLink, RouterOutlet, IconComponent],
+  imports: [
+    ButtonComponent,
+    RouterLink,
+    RouterOutlet,
+    IconComponent,
+    NoticeComponent,
+    NgTemplateOutlet,
+  ],
   template: ` <a class="skip-link" href="#main-content">Pular para o conteúdo</a>
     <header class="site-header">
       <nav class="container nav-bar" aria-label="Navegação principal">
@@ -16,14 +27,7 @@ import { IconComponent } from '../shared/components/icon.component';
           ><span class="brand-icon"><app-icon name="gift" [size]="25" /></span
           ><span>{{ product.name }}<small>AMIGO SECRETO · EDIÇÃO DE NATAL</small></span></a
         >
-        <div class="nav-desktop">
-          <a routerLink="/" fragment="como-funciona">Como funciona</a
-          ><a routerLink="/meus-grupos">Administrar meus grupos</a
-          ><a routerLink="/meu-segredo"><app-icon name="lock" [size]="16" />Meu segredo</a
-          ><a appButton class="btn btn-outline btn-sm" routerLink="/criar-grupo"
-            ><app-icon name="plus" [size]="17" />Criar grupo</a
-          >
-        </div>
+        <div class="nav-desktop"><ng-container [ngTemplateOutlet]="navigation" /></div>
         <button
           class="icon-button nav-toggle"
           aria-label="Abrir navegação"
@@ -36,12 +40,27 @@ import { IconComponent } from '../shared/components/icon.component';
       </nav>
       @if (menu()) {
         <nav id="mobile-menu" class="mobile-menu container" aria-label="Navegação móvel">
-          <a routerLink="/" fragment="como-funciona">Como funciona</a
-          ><a routerLink="/meus-grupos">Administrar meus grupos</a
-          ><a routerLink="/meu-segredo">Meu segredo</a><a routerLink="/criar-grupo">Criar grupo</a>
+          <ng-container [ngTemplateOutlet]="navigation" />
         </nav>
       }
     </header>
+    <ng-template #navigation
+      ><a routerLink="/" fragment="como-funciona">Como funciona</a
+      ><a routerLink="/meus-grupos">Meus grupos</a
+      ><a appButton class="btn btn-outline btn-sm" routerLink="/criar-grupo"
+        ><app-icon name="plus" [size]="17" />Criar grupo</a
+      >
+      @if (auth.state.status() === 'authenticated') {
+        <button class="text-button" [disabled]="leaving()" (click)="logout()">
+          <app-icon name="logout" [size]="16" />{{ leaving() ? 'Saindo…' : 'Sair' }}
+        </button>
+      } @else if (auth.state.status() !== 'unchecked') {
+        <a routerLink="/entrar">Entrar</a><a routerLink="/cadastro">Criar conta</a>
+      } @else {
+        <span class="small muted" role="status">Verificando acesso…</span>
+      }
+    </ng-template>
+    <div class="container"><app-notice [message]="logoutError()" /></div>
     <main id="main-content" tabindex="-1"><router-outlet /></main>
     <footer class="site-footer container">
       <a class="brand footer-brand" routerLink="/"><app-icon name="gift" />{{ product.name }}</a
@@ -51,10 +70,34 @@ import { IconComponent } from '../shared/components/icon.component';
       >
     </footer>`,
 })
-export class ShellComponent {
+export class ShellComponent implements OnInit {
+  readonly leaving = signal(false);
+  readonly logoutError = signal('');
+  ngOnInit(): void {
+    void this.auth.ensure();
+  }
+  async logout(): Promise<void> {
+    if (this.leaving()) return;
+    this.leaving.set(true);
+    this.logoutError.set('');
+    try {
+      await this.auth.logout();
+      this.menu.set(false);
+      await this.router.navigate(['/']);
+    } catch (error) {
+      this.logoutError.set(
+        errorMessage(error) + ' Não foi possível confirmar a saída. Tente novamente.',
+      );
+    } finally {
+      this.leaving.set(false);
+    }
+  }
   readonly product = PRODUCT;
   readonly menu = signal(false);
-  constructor(router: Router) {
+  constructor(
+    private router: Router,
+    readonly auth: AuthService,
+  ) {
     router.events
       .pipe(
         filter((e) => e instanceof NavigationEnd),

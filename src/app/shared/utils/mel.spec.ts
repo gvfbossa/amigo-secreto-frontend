@@ -11,15 +11,7 @@ import {
 } from './forms';
 import { formatGiftRange } from '../pipes/gift-range.pipe';
 import { passwordRequirements, wellFormedUnicode } from './password';
-import { normalizePhone, optionalPhone, whatsappLink, individualMessage } from './whatsapp';
-import { administrativeId, administrativeLink, individualLink, mapsLink } from './links';
-import {
-  captureInitialIndividualFragment,
-  parseIndividualFragment,
-  takeInitialIndividualEntry,
-} from './individual-entry';
-import { AdminHistoryService, ADMIN_HISTORY_KEY } from '../../core/services/admin-history.service';
-import { WhatsAppShareComponent } from '../components/whatsapp-share.component';
+import { mapsLink } from './links';
 import { EventDetailsComponent } from '../components/event-details.component';
 import { Group } from '../../core/models/api.models';
 const id = '12345678-1234-4234-8234-123456789abc';
@@ -116,7 +108,7 @@ describe('MEL — valores e endereço', () => {
     expect(link.rel).toContain('noreferrer');
   });
 });
-describe('MEL — senha Unicode e login legado', () => {
+describe('MEL — senha Unicode e formato do login', () => {
   it('aceita cada combinação válida sem aparar/normalizar e respeita 72 bytes', () => {
     for (const value of [
       'Aa1!abcd',
@@ -158,143 +150,5 @@ describe('MEL — senha Unicode e login legado', () => {
       expect(new FormControl(value, loginPasswordValidators).valid).toBeTrue();
     for (const value of ['', 'é'.repeat(37), '\ud800'])
       expect(new FormControl(value, loginPasswordValidators).invalid).toBeTrue();
-  });
-});
-describe('MEL — WhatsApp, links e remoção de fragmento', () => {
-  it('normaliza Brasil, fixos e internacionais com código explícito', () => {
-    for (const [value, expected] of [
-      ['(11) 99999-9999', '5511999999999'],
-      ['11 3333-4444', '551133334444'],
-      ['+55 (11) 99999-9999', '5511999999999'],
-      ['+1 (415) 555-2671', '14155552671'],
-      ['0044 20 7946 0958', '442079460958'],
-    ])
-      expect(normalizePhone(value)).toBe(expected);
-    for (const value of [
-      '',
-      'abc',
-      '+55 11',
-      '00000000000',
-      '+0 123456789',
-      '+1 123456789012345',
-      '+55+11999999999',
-    ])
-      expect(normalizePhone(value)).toBeNull();
-    expect(optionalPhone(new FormControl(''))).toBeNull();
-    expect(optionalPhone(new FormControl('abc'))).not.toBeNull();
-  });
-  it('gera mensagem codificada e link secreto separado do convite e acesso administrativo', () => {
-    const token = 'B'.repeat(43),
-      origin = 'https://frontend.example';
-    const link = individualLink(origin, token);
-    expect(new URL(link).pathname).toBe('/meu-segredo');
-    expect(new URL(link).hash).toBe('#' + token);
-    expect(new URL(link).search).toBe('');
-    const message = individualMessage('Família & amigos', link),
-      wa = new URL(whatsappLink('5511999999999', message));
-    expect(wa.origin).toBe('https://wa.me');
-    expect(wa.pathname).toBe('/5511999999999');
-    expect(wa.searchParams.get('text')).toBe(message);
-    expect(message).toContain('Não compartilhar');
-    expect(individualLink(origin)).toBe(origin + '/meu-segredo');
-    const admin = new URL(administrativeLink(origin, id));
-    expect(admin.pathname).toBe('/grupos/' + id + '/admin');
-    expect(admin.hash + admin.search).toBe('');
-    expect(administrativeId(admin.href, origin)).toBe(id);
-    expect(administrativeId(id.toUpperCase(), origin)).toBe(id);
-    expect(administrativeId('https://other.example/grupos/' + id + '/admin', origin)).toBeNull();
-    expect(administrativeId('inválido', origin)).toBeNull();
-  });
-  it('consome uma única vez, remove fragmento e mantém âncoras da home', () => {
-    const previous = window.location.href,
-      token = 'C'.repeat(43);
-    try {
-      history.replaceState(null, '', '/meu-segredo#' + token);
-      captureInitialIndividualFragment();
-      expect(location.hash).toBe('');
-      expect(takeInitialIndividualEntry()).toEqual({ token, invalid: false });
-      expect(takeInitialIndividualEntry()).toBeNull();
-      history.replaceState(null, '', '/#como-funciona');
-      captureInitialIndividualFragment();
-      expect(location.hash).toBe('#como-funciona');
-      expect(takeInitialIndividualEntry()).toBeNull();
-    } finally {
-      history.replaceState(null, '', previous);
-      takeInitialIndividualEntry();
-    }
-    expect(parseIndividualFragment('key=' + token)).toEqual({ token, invalid: false });
-    for (const invalid of ['curta', '%ZZ', 'A'.repeat(44), 'key=<script>'])
-      expect(parseIndividualFragment(invalid)).toEqual({ token: null, invalid: true });
-  });
-  it('WhatsApp pede telefone quando ausente e só abre por ação explícita', () => {
-    TestBed.configureTestingModule({
-      imports: [WhatsAppShareComponent],
-      providers: [provideRouter([])],
-    });
-    const open = spyOn(window, 'open').and.returnValue(null);
-    const f = TestBed.createComponent(WhatsAppShareComponent);
-    f.componentRef.setInput('message', 'Mensagem de teste');
-    f.detectChanges();
-    expect(open).not.toHaveBeenCalled();
-    f.componentInstance.start();
-    expect(f.componentInstance.editing()).toBeTrue();
-    f.componentInstance.open();
-    expect(open).not.toHaveBeenCalled();
-    f.componentInstance.number.setValue('+44 20 7946 0958');
-    f.componentInstance.open();
-    expect(open).toHaveBeenCalledWith(
-      'https://wa.me/442079460958?text=Mensagem%20de%20teste',
-      '_blank',
-      'noopener,noreferrer',
-    );
-    expect(f.componentInstance.feedback()).not.toContain('enviada');
-    f.destroy();
-  });
-});
-describe('MEL — histórico administrativo estritamente local', () => {
-  beforeEach(() => localStorage.removeItem(ADMIN_HISTORY_KEY));
-  afterEach(() => localStorage.removeItem(ADMIN_HISTORY_KEY));
-  it('começa vazio, deduplica UUID e atualiza nome guardando apenas metadados', () => {
-    const history = new AdminHistoryService();
-    expect(history.groups()).toEqual([]);
-    history.remember({ id, name: 'Primeiro' });
-    history.remember({ id: id.toUpperCase(), name: 'Atualizado' });
-    expect(history.groups()).toEqual([{ id, name: 'Atualizado' }]);
-    expect(JSON.parse(localStorage.getItem(ADMIN_HISTORY_KEY)!)).toEqual([
-      { id, name: 'Atualizado' },
-    ]);
-    const reload = new AdminHistoryService();
-    expect(reload.groups()).toEqual(history.groups());
-    history.forget(id);
-    expect(history.groups()).toEqual([]);
-  });
-  it('filtra corrupção e nunca mantém tokens/senhas de entradas adulteradas', () => {
-    localStorage.setItem(
-      ADMIN_HISTORY_KEY,
-      JSON.stringify([
-        { id, name: 'Natal', token: 'segredo', password: 'senha' },
-        null,
-        { id: 'ruim', name: 'Inválido' },
-        { id, name: 'Duplicado' },
-      ]),
-    );
-    const h = new AdminHistoryService();
-    expect(h.groups()).toEqual([{ id, name: 'Natal' }]);
-    expect(localStorage.getItem(ADMIN_HISTORY_KEY)).toBe(JSON.stringify([{ id, name: 'Natal' }]));
-    localStorage.setItem(ADMIN_HISTORY_KEY, '{inválido');
-    const corrupted = new AdminHistoryService();
-    expect(corrupted.groups()).toEqual([]);
-    expect(corrupted.warning()).not.toBe('');
-  });
-  it('indisponibilidade de leitura/escrita não impede uso em memória', () => {
-    spyOn(Storage.prototype, 'getItem').and.throwError('indisponível');
-    const h = new AdminHistoryService();
-    expect(h.groups()).toEqual([]);
-    spyOn(Storage.prototype, 'setItem').and.throwError('sem espaço');
-    h.remember({ id, name: 'Natal' });
-    expect(h.groups()).toEqual([{ id, name: 'Natal' }]);
-    expect(h.warning()).not.toBe('');
-    h.forget(id);
-    expect(h.groups()).toEqual([]);
   });
 });

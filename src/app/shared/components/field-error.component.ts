@@ -16,8 +16,8 @@ export class FieldErrorComponent {
     if (e?.['date']) return 'Escolha hoje ou uma data futura.';
     if (e?.['money'])
       return 'Informe um valor positivo até 9.999.999.999,99, com até duas casas decimais.';
-    if (e?.['phone'])
-      return 'Confira o DDD e número. Para exterior, use +código do país e número, sem ramal.';
+    if (e?.['email']) return 'Informe um e-mail válido.';
+    if (e?.['confirmation']) return 'A confirmação deve ser igual à senha.';
     if (e?.['passwordPolicy'])
       return 'Use 8 caracteres ou mais, maiúscula, minúscula, número e símbolo, até 72 bytes UTF-8.';
     if (e?.['loginPassword']) return 'Informe sua senha cadastrada, com até 72 bytes UTF-8.';

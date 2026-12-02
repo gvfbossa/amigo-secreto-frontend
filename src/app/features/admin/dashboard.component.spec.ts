@@ -3,8 +3,8 @@ import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { Subject, of, throwError } from 'rxjs';
 import { DashboardComponent } from './dashboard.component';
 import { ApiService } from '../../core/services/api.service';
-import { AdminHistoryService } from '../../core/services/admin-history.service';
-import { CredentialsService } from '../../core/services/credentials.service';
+import { DestroyRef } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
 import { Group } from '../../core/models/api.models';
 describe('Reconciliação do sorteio administrativo', () => {
   const group: Group = {
@@ -30,21 +30,16 @@ describe('Reconciliação do sorteio administrativo', () => {
       'adminGroup',
       'participants',
       'restrictions',
+      'mine',
     ]);
     api.adminGroup.and.returnValue(of(group));
     api.participants.and.returnValue(of([]));
     api.restrictions.and.returnValue(of([]));
-    const router = jasmine.createSpyObj<Router>('Router', ['navigate']);
+    api.mine.and.returnValue(of({ administered: [group], participating: [] }));
     const route = {
       snapshot: { paramMap: convertToParamMap({ groupId: group.id }) },
     } as ActivatedRoute;
-    component = new DashboardComponent(
-      api,
-      new CredentialsService(),
-      router,
-      route,
-      new AdminHistoryService(),
-    );
+    component = new DashboardComponent(api, route, TestBed.inject(DestroyRef));
     component.group.set(group);
     component.open('draw');
   });

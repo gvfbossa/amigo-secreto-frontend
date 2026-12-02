@@ -1,48 +1,57 @@
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import {
   HttpErrorResponse,
   HttpEvent,
   HttpHandler,
   HttpInterceptor,
   HttpRequest,
+  HttpResponse,
 } from '@angular/common/http';
-import { Router } from '@angular/router';
-import { Observable, catchError, throwError } from 'rxjs';
-import { API_BASE } from '../config/product';
-import { CredentialsService } from '../services/credentials.service';
-
+import { Observable, catchError, map, throwError } from 'rxjs';
+import { API_URL, trustedApiPath } from '../config/api-target';
+import { ApiSecurityService } from '../services/api-security.service';
+import { SessionStateService } from '../services/session-state.service';
 @Injectable()
 export class ApiInterceptor implements HttpInterceptor {
   constructor(
-    private credentials: CredentialsService,
-    private router: Router,
-  ) { }
+    @Inject(API_URL) private base: string,
+    private security: ApiSecurityService,
+    private state: SessionStateService,
+  ) {}
   intercept(req: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
-    // Only trusted API routes may receive credentials.
-    if (!req.url.startsWith(API_BASE + '/')) return next.handle(req);
-
-    const apiPath = req.url.slice(API_BASE.length);
-
-    const adminMatch = apiPath.match(
-      /^\/groups\/([0-9a-f-]+)\/admin(?:\/(?:participants(?:\/\d+(?:\/token)?)?|restrictions(?:\/\d+)?|draw|sessions\/current))?$/i,
-    );
-    const groupId = adminMatch?.[1];
-    const individual = req.url === `${API_BASE}/me/result`;
-    const token = groupId
-      ? this.credentials.adminToken(groupId)
-      : individual
-        ? this.credentials.participantToken()
-        : null;
-    let headers = req.headers.set('Accept', 'application/json').delete('Authorization');
-    if (token) headers = headers.set('Authorization', `Bearer ${token}`);
-    return next.handle(req.clone({ headers })).pipe(
+    const revision = this.state.revision();
+    const path = trustedApiPath(req.url, this.base, window.location.origin);
+    // Strip app security data even if an external caller accidentally requested it.
+    const headers = req.headers.delete('Authorization').delete('X-CSRF-TOKEN');
+    if (!path) return next.handle(req.clone({ headers, withCredentials: false }));
+    const prepared = req.clone({
+      headers: headers.set('Accept', 'application/json'),
+      withCredentials: true,
+    });
+    const request = ['GET', 'HEAD', 'OPTIONS'].includes(req.method)
+      ? next.handle(prepared)
+      : this.security.mutation(prepared, next, path);
+    return request.pipe(
+      map((event) => {
+        if (
+          req.method === 'GET' &&
+          event instanceof HttpResponse &&
+          revision !== this.state.revision() &&
+          !/^\/groups\/[^/]+$/.test(path) &&
+          path !== '/auth/csrf'
+        )
+          throw new HttpErrorResponse({ status: 409, error: { code: 'SESSION_CHANGED' } });
+        return event;
+      }),
       catchError((error: unknown) => {
-        if (error instanceof HttpErrorResponse && error.status === 401) {
-          if (groupId) {
-            this.credentials.clearAdmin(groupId, true);
-            void this.router.navigate(['/grupos', groupId, 'admin', 'entrar']);
-          }
-          if (individual) this.credentials.clearParticipant();
+        if (
+          error instanceof HttpErrorResponse &&
+          error.status === 401 &&
+          error.error?.code !== 'INVALID_CREDENTIALS' &&
+          revision === this.state.revision()
+        ) {
+          this.state.anonymous();
+          this.security.invalidate();
         }
         return throwError(() => error);
       }),

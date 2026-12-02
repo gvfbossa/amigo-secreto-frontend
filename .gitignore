@@ -65,3 +65,6 @@ Thumbs.db
 # Local MEL implementation evidence and report
 /mel-review/
 /RELATORIO_IMPLEMENTACAO_MELHORIAS_FRONTEND.md
+
+/auth-review/
+/RELATORIO_REFACTOR_AUTENTICACAO_FRONTEND.md

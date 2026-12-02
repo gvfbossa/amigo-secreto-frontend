@@ -57,10 +57,6 @@ export function eventForm(group?: Group) {
         nonNullable: true,
         validators: [notBlank, Validators.maxLength(100)],
       }),
-      organizerName: new FormControl(group?.organizerName ?? '', {
-        nonNullable: true,
-        validators: [notBlank, Validators.maxLength(100)],
-      }),
       description: new FormControl(group?.description ?? '', {
         nonNullable: true,
         validators: [Validators.maxLength(2000)],
@@ -94,7 +90,6 @@ export function groupInput(form: EventForm): GroupInput {
   const v = form.getRawValue();
   return {
     name: v.name,
-    organizerName: v.organizerName,
     eventDate: v.eventDate,
     description: v.description.trim() || null,
     location: v.location.trim() || null,
@@ -105,10 +100,6 @@ export function groupInput(form: EventForm): GroupInput {
 }
 export function participantForm() {
   return new FormGroup({
-    name: new FormControl('', {
-      nonNullable: true,
-      validators: [notBlank, Validators.maxLength(100)],
-    }),
     giftSuggestions: new FormControl('', {
       nonNullable: true,
       validators: [Validators.maxLength(2000)],
@@ -117,7 +108,6 @@ export function participantForm() {
 }
 export function participantInput(form: ReturnType<typeof participantForm>): ParticipantInput {
   return {
-    name: form.controls.name.value,
     giftSuggestions: form.controls.giftSuggestions.value.trim() || null,
   };
 }
