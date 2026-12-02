@@ -8,7 +8,7 @@ import { participationLink } from '../utils/links';
   standalone: true,
   imports: [ButtonComponent, IconComponent],
   template: ` <div class="invite-content">
-    <div class="qr-frame">
+    <div class="qr-frame" [class.mascot-frame]="!qr()">
       @if (qr()) {
         <img
           [src]="qr()"

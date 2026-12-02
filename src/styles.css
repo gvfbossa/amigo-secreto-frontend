@@ -2813,6 +2813,12 @@ main:focus-visible {
   margin: 8px 0;
 }
 
+.qr-frame.mascot-frame {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
 .footer-commercial strong {
   color: #f5d994;
   font-size: 0.9375rem;
