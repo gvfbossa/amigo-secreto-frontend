@@ -57,7 +57,7 @@ npm run test:e2e
 npm run build
 ```
 
-Saída em `dist/operacao-noel/browser/`. Não há deploy, Docker ou configuração de infraestrutura de produção. O proxy é do servidor de desenvolvimento; um futuro ambiente de hospedagem precisará encaminhar a API e servir `index.html` nas rotas Angular.
+Saída em `dist/amigo-secreto/browser/`. Não há deploy, Docker ou configuração de infraestrutura de produção. O proxy é do servidor de desenvolvimento; um futuro ambiente de hospedagem precisará encaminhar a API e servir `index.html` nas rotas Angular.
 
 ## Estrutura
 

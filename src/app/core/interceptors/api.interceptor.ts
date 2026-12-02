@@ -16,12 +16,15 @@ export class ApiInterceptor implements HttpInterceptor {
   constructor(
     private credentials: CredentialsService,
     private router: Router,
-  ) {}
+  ) { }
   intercept(req: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
-    // Only exact, trusted, relative API routes may receive credentials.
+    // Only trusted API routes may receive credentials.
     if (!req.url.startsWith(API_BASE + '/')) return next.handle(req);
-    const adminMatch = req.url.match(
-      /^\/api\/v1\/groups\/([0-9a-f-]+)\/admin(?:\/(?:participants(?:\/\d+(?:\/token)?)?|restrictions(?:\/\d+)?|draw|sessions\/current))?$/i,
+
+    const apiPath = req.url.slice(API_BASE.length);
+
+    const adminMatch = apiPath.match(
+      /^\/groups\/([0-9a-f-]+)\/admin(?:\/(?:participants(?:\/\d+(?:\/token)?)?|restrictions(?:\/\d+)?|draw|sessions\/current))?$/i,
     );
     const groupId = adminMatch?.[1];
     const individual = req.url === `${API_BASE}/me/result`;

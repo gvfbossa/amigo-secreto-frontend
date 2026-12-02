@@ -7,7 +7,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "operacao-noel": {
+    "amigo-secreto": {
       "projectType": "application",
       "schematics": {},
       "root": "",
@@ -17,6 +17,10 @@
         "build": {
           "builder": "@angular/build:application",
           "options": {
+            "outputPath": {
+              "base": "dist",
+              "browser": ""
+            },
             "browser": "src/main.ts",
             "polyfills": ["zone.js"],
             "tsConfig": "tsconfig.app.json",
@@ -48,7 +52,13 @@
             "development": {
               "optimization": false,
               "extractLicenses": false,
-              "sourceMap": true
+              "sourceMap": true,
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.development.ts"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"
@@ -57,10 +67,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "operacao-noel:build:production"
+              "buildTarget": "amigo-secreto:build:production"
             },
             "development": {
-              "buildTarget": "operacao-noel:build:development"
+              "buildTarget": "amigo-secreto:build:development"
             }
           },
           "defaultConfiguration": "development"
@@ -80,7 +90,13 @@
               }
             ],
             "styles": [],
-            "karmaConfig": "karma.conf.cjs"
+            "karmaConfig": "karma.conf.cjs",
+            "fileReplacements": [
+              {
+                "replace": "src/environments/environment.ts",
+                "with": "src/environments/environment.development.ts"
+              }
+            ]
           }
         }
       }
