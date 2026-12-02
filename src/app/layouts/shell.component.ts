@@ -77,7 +77,7 @@ import { IconComponent } from '../shared/components/icon.component';
 
     <a
       class="footer-company-name"
-      href="https://bossawebsolutions.com.br"
+      href="https://www.bossawebsolutions.com.br"
       target="_blank"
       rel="noopener noreferrer"
     >
