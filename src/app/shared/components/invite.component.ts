@@ -17,7 +17,13 @@ import { participationLink } from '../utils/links';
           alt="QR Code do convite público de participação"
         />
       } @else {
-        <app-icon name="gift" [size]="48" />
+        <img
+          src="/themes/christmas/noel-agent.svg"
+          width="156"
+          height="156"
+          alt="Mascote Operação Noel"
+          class="object-contain"
+        />
       }
     </div>
     <div class="invite-details">
@@ -54,7 +60,7 @@ export class InviteComponent implements OnChanges {
   @Input() groupName = '';
   readonly qr = signal('');
   readonly feedback = signal('');
-  constructor(private clipboard: ClipboardService) {}
+  constructor(private clipboard: ClipboardService) { }
   get link(): string {
     return participationLink(window.location.origin, this.groupId);
   }
