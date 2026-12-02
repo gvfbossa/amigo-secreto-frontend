@@ -63,12 +63,53 @@ import { IconComponent } from '../shared/components/icon.component';
     <div class="container"><app-notice [message]="logoutError()" /></div>
     <main id="main-content" tabindex="-1"><router-outlet /></main>
     <footer class="site-footer container">
-      <a class="brand footer-brand" routerLink="/"><app-icon name="gift" />{{ product.name }}</a
-      ><span>{{ product.footer }}</span
-      ><span class="footer-love"
-        ><app-icon name="heart" [size]="15" />O segredo faz parte da diversão.</span
-      >
-    </footer>`,
+  <a class="brand footer-brand" routerLink="/">
+    <app-icon name="gift" />
+    {{ product.name }}
+  </a>
+
+  <span>O segredo faz parte da diversão.</span>
+
+  <div class="footer-divider"></div>
+
+  <div class="footer-company">
+    <span>Um produto desenvolvido por</span>
+
+    <a
+      class="footer-company-name"
+      href="https://bossawebsolutions.com.br"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      Bossa Web Solutions
+    </a>
+  </div>
+
+  <div class="footer-commercial">
+    <strong>Gostaria de ter um projeto personalizado?</strong>
+
+    <span>Transformamos suas ideias em soluções digitais.</span>
+
+    <a
+      class="footer-whatsapp"
+      href="https://wa.me/5511953468808?text=Olá!%20Conheci%20a%20Bossa%20Web%20Solutions%20através%20do%20Operação%20Surpresa%20e%20gostaria%20de%20conversar%20sobre%20um%20projeto%20personalizado."
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      Fale conosco pelo WhatsApp
+    </a>
+  </div>
+
+  <div class="footer-divider"></div>
+
+  <div class="footer-legal">
+    <span>
+      © {{ currentYear }} Bossa Web Solutions.
+      Todos os direitos reservados.
+    </span>
+    <span>CNPJ: 55.691.682/0001-18</span>
+  </div>
+</footer>`,
 })
 export class ShellComponent implements OnInit {
   readonly leaving = signal(false);
@@ -92,6 +133,7 @@ export class ShellComponent implements OnInit {
       this.leaving.set(false);
     }
   }
+  readonly currentYear = new Date().getFullYear();
   readonly product = PRODUCT;
   readonly menu = signal(false);
   constructor(

@@ -2752,3 +2752,84 @@ main:focus-visible {
     margin-top: 24px;
   }
 }
+
+/* Rodapé institucional - Bossa Web Solutions */
+
+.site-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 14px;
+  padding: 36px 0;
+  font-size: 0.8125rem;
+  color: #9eb7a7;
+}
+
+.site-footer .footer-brand {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.footer-divider {
+  width: min(100%, 420px);
+  height: 1px;
+  background: var(--theme-border);
+  margin: 6px 0;
+}
+
+.footer-company,
+.footer-commercial,
+.footer-legal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.footer-company-name {
+  color: #e8c478;
+  font-size: 1.25rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.footer-company-name:hover {
+  color: #f5d994;
+}
+
+.footer-commercial {
+  margin: 8px 0;
+}
+
+.footer-commercial strong {
+  color: #f5d994;
+  font-size: 0.9375rem;
+}
+
+.footer-whatsapp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 8px;
+  padding: 10px 20px;
+  border: 1px solid #8ebc6c80;
+  border-radius: 8px;
+  color: #8ebc6c;
+  background: #8ebc6c0d;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.footer-whatsapp:hover {
+  background: #8ebc6c20;
+  border-color: #8ebc6c;
+}
+
+.footer-legal {
+  font-size: 0.75rem;
+  line-height: 1.6;
+  gap: 3px;
+}

@@ -1,11 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-labelledby="title">
-<title id="title">Presente dourado: grupo criado com sucesso</title>
-<defs><linearGradient id="gold" x2="1" y2="1"><stop stop-color="#f1d699"/><stop offset="1" stop-color="#e3bb6a"/></linearGradient></defs>
-<g fill="none" stroke="#e8c478" stroke-width="1.5" stroke-linecap="round"><path d="M8 10v6m-3-3h6M53 7v4m-2-2h4M54 26l3 2-3 2-2-2z"/></g>
-<rect x="12" y="26" width="38" height="29" rx="5" fill="url(#gold)"/>
-<rect x="9" y="22" width="44" height="10" rx="3" fill="#f1d699"/>
-<path d="M28 22h8v33h-8z" fill="#c43e50"/>
-<path d="M31 22C17 22 15 9 24 12c5 2 7 10 7 10Zm2 0c14 0 16-13 7-10-5 2-7 10-7 10Z" fill="#c43e50" stroke="#e8c478" stroke-width="1.5"/>
-<circle cx="48" cy="49" r="11" fill="#285044" stroke="#e8c478" stroke-width="1.5"/>
-<path d="m43 49 3 3 6-7" fill="none" stroke="#f1d699" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="64"
+     height="64"
+     viewBox="65 65 270 270"
+     role="img"
+     aria-labelledby="title">
+
+  <title id="title">Presente vermelho com laço dourado</title>
+
+  <defs>
+    <linearGradient id="box-red" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#d75660"/>
+      <stop offset="1" stop-color="#912d40"/>
+    </linearGradient>
+
+    <linearGradient id="ribbon-gold">
+      <stop stop-color="#c5984d"/>
+      <stop offset=".5" stop-color="#f5d994"/>
+      <stop offset="1" stop-color="#d5ad60"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="95" y="179" width="210" height="132"
+        rx="9" fill="url(#box-red)"/>
+
+  <path d="M95 180h210v14H95z"
+        fill="#711f34" opacity=".24"/>
+
+  <rect x="182" y="178" width="38" height="133"
+        fill="url(#ribbon-gold)"/>
+
+  <rect x="81" y="145" width="238" height="43"
+        rx="7" fill="#d54c5b"/>
+
+  <rect x="182" y="145" width="38" height="43"
+        fill="#f1d38c"/>
+
+  <path
+    d="M200 145c-76-4-102-44-77-58 26-15 62 26 77 58Zm0 0c76-4 102-44 77-58-26-15-62 26-77 58Z"
+    fill="none"
+    stroke="url(#ribbon-gold)"
+    stroke-width="13"/>
+
+  <circle cx="200" cy="143" r="14" fill="#f3d992"/>
+
 </svg>
