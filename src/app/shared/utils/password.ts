@@ -18,7 +18,7 @@ export function passwordRequirements(value: string) {
     { label: 'Um número', met: /\p{Nd}/u.test(value) },
     { label: 'Um símbolo ou sinal de pontuação', met: /[\p{P}\p{S}]/u.test(value) },
     {
-      label: 'Até 72 bytes em UTF-8',
+      label: 'Máximo de 72 caracteres',
       met: !!value && wellFormedUnicode(value) && new TextEncoder().encode(value).length <= 72,
     },
   ];

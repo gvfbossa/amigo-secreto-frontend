@@ -19,8 +19,8 @@ export class FieldErrorComponent {
     if (e?.['email']) return 'Informe um e-mail válido.';
     if (e?.['confirmation']) return 'A confirmação deve ser igual à senha.';
     if (e?.['passwordPolicy'])
-      return 'Use 8 caracteres ou mais, maiúscula, minúscula, número e símbolo, até 72 bytes UTF-8.';
-    if (e?.['loginPassword']) return 'Informe sua senha cadastrada, com até 72 bytes UTF-8.';
+      return 'Use 8 caracteres ou mais, maiúscula, minúscula, número e símbolo, até 72 caracteres.';
+    if (e?.['loginPassword']) return 'Informe sua senha cadastrada.';
     if (e?.['pattern']) return 'Confira o formato informado.';
     return 'Preencha este campo.';
   }
