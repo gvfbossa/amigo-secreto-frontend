@@ -57,3 +57,7 @@ Thumbs.db
 .env.*
 !.env.example
 /.firebase/
+
+# Local responsive review evidence and report (never commit)
+/responsive-review/
+/RELATORIO_REFACTOR_RESPONSIVIDADE.md

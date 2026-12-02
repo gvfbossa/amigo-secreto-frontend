@@ -1744,9 +1744,6 @@ body:has(dialog[open]) {
   .container {
     width: calc(100% - 40px);
   }
-  .nav-bar {
-    min-height: 83px;
-  }
   .nav-desktop {
     display: none;
   }
@@ -1756,10 +1753,6 @@ body:has(dialog[open]) {
   .brand {
     font-size: 1.05rem;
     gap: 10px;
-  }
-  .brand-icon {
-    width: 41px;
-    height: 41px;
   }
   .brand small {
     font-size: 0.5rem;
@@ -1777,47 +1770,22 @@ body:has(dialog[open]) {
   }
   .home-hero {
     grid-template-columns: 1fr;
-    padding: 37px 0 35px;
-    gap: 18px;
     text-align: center;
   }
-  .hero-copy {
-    padding: 0;
-  }
-  .edition-pill {
-    font-size: 0.5625rem;
-    padding: 7px 10px;
-    margin-bottom: 24px;
-  }
-  .home-hero h1 {
-    font-size: clamp(3rem, 10.5vw, 4.5rem);
-    margin-bottom: 20px;
-  }
   .hero-description {
-    font-size: 0.875rem;
     max-width: 490px;
     margin-inline: auto;
-    line-height: 1.9;
-  }
-  .hero-actions {
-    justify-content: center;
-    gap: 20px;
-    margin-top: 25px;
   }
   .hero-note {
     justify-content: center;
-    font-size: 0.625rem;
   }
   .hero-art {
     height: auto;
-    max-width: 460px;
     width: 100%;
     margin: auto;
-    padding-bottom: 24px;
   }
   .mascot {
     width: 100%;
-    max-width: 400px;
   }
   .art-label {
     top: 2px;
@@ -1830,7 +1798,6 @@ body:has(dialog[open]) {
     transform: rotate(5deg);
   }
   .handwritten {
-    font-size: 1.1rem;
     bottom: 3px;
   }
   .benefit-strip {
@@ -1909,13 +1876,8 @@ body:has(dialog[open]) {
   .footer-brand {
     margin: 0;
   }
-  .page-section {
-    padding-top: 30px;
-    padding-bottom: 50px;
-  }
   .create-layout {
     grid-template-columns: 1fr;
-    gap: 30px;
   }
   .page-aside {
     text-align: center;
@@ -1923,14 +1885,9 @@ body:has(dialog[open]) {
   .page-aside .back-link {
     display: block;
     text-align: left;
-    margin-bottom: 25px;
   }
   .page-aside .eyebrow {
     font-size: 0.5625rem;
-  }
-  .page-aside h1 {
-    font-size: 3rem;
-    margin-bottom: 17px;
   }
   .page-aside h1 br {
     display: none;
@@ -1943,12 +1900,6 @@ body:has(dialog[open]) {
   .page-aside img,
   .page-aside .aside-note {
     display: none;
-  }
-  .card {
-    padding: 23px;
-  }
-  .form-card {
-    padding: 25px 23px;
   }
   .form-grid {
     grid-template-columns: 1fr;
@@ -2003,40 +1954,27 @@ body:has(dialog[open]) {
     gap: 25px;
     padding-top: 5px;
   }
-  .event-intro h1 {
-    font-size: 2.7rem;
-  }
   .event-intro .eyebrow {
     margin-top: 21px;
   }
   .event-intro > p {
     font-size: 0.875rem;
   }
-  .login-page .center-heading h1 {
-    font-size: 2.8rem;
-  }
   .center-heading p {
     font-size: 0.8125rem;
   }
   .dashboard-topline {
     gap: 10px;
-    align-items: flex-start;
   }
   .dashboard-topline .eyebrow {
     font-size: 0.5625rem;
-    padding-top: 10px;
   }
   .dashboard-topline .text-button {
     font-size: 0.625rem;
-    min-height: 35px;
   }
   .dashboard-title {
     align-items: flex-start;
     flex-direction: column;
-    gap: 18px;
-  }
-  .dashboard-title h1 {
-    font-size: 2.5rem;
   }
   .dashboard-grid {
     grid-template-columns: 1fr;
@@ -2052,18 +1990,9 @@ body:has(dialog[open]) {
   }
   .card-heading > .btn {
     font-size: 0.6875rem;
-    padding: 9px 13px;
-  }
-  .dashboard-main > .card {
-    padding: 23px 20px;
   }
   .participant-actions {
     flex-direction: row;
-  }
-  .participant-actions .icon-button {
-    width: 34px;
-    height: 44px;
-    min-height: 44px;
   }
   .participant-info > strong {
     font-size: 0.8125rem;
@@ -2100,12 +2029,6 @@ body:has(dialog[open]) {
   .invite-card .button-row .btn {
     font-size: 0.8125rem;
   }
-  .result-page {
-    padding-top: 36px;
-  }
-  .result-heading h1 {
-    font-size: 2.7rem;
-  }
   .result-heading .eyebrow {
     font-size: 0.625rem;
   }
@@ -2117,11 +2040,7 @@ body:has(dialog[open]) {
     gap: 25px;
     max-width: 540px;
   }
-  .secret-stage {
-    padding: 24px 20px;
-  }
   .secret-stage app-gift {
-    max-width: 340px;
     display: block;
     margin: -5px auto -20px;
   }
@@ -2146,21 +2065,11 @@ body:has(dialog[open]) {
   .dialog-header h2 {
     font-size: 1.2rem;
   }
-  dialog {
-    padding: 23px;
-  }
   .dialog-actions {
     flex-wrap: wrap;
   }
-  .dialog-actions .btn {
-    flex: 1;
-    min-width: 125px;
-  }
   .error-page {
     padding: 40px 0;
-  }
-  .error-page h1 {
-    font-size: 2.5rem;
   }
 }
 @media (max-width: 374px) {
@@ -2174,30 +2083,8 @@ body:has(dialog[open]) {
     font-size: 0.4375rem;
     letter-spacing: 0.13em;
   }
-  .home-hero h1 {
-    font-size: 2.9rem;
-  }
-  .edition-pill {
-    font-size: 0.5rem;
-    gap: 5px;
-  }
-  .hero-actions {
-    flex-direction: column;
-    gap: 8px;
-  }
-  .hero-actions .btn {
-    width: 100%;
-  }
-  .hero-note {
-    align-items: flex-start;
-    font-size: 0.5625rem;
-  }
   .mission-stamp {
     right: -2px;
-  }
-  .card,
-  .form-card {
-    padding: 21px 18px;
   }
   .event-details {
     column-gap: 10px;
@@ -2210,9 +2097,6 @@ body:has(dialog[open]) {
   }
   .participant-list .avatar {
     display: none;
-  }
-  .card-heading {
-    flex-wrap: wrap;
   }
   .dashboard-topline .text-button {
     max-width: 115px;
@@ -2363,9 +2247,6 @@ body:has(dialog[open]) {
   .brand small {
     font-size: 0.5rem;
   }
-  .hero-art {
-    padding-top: 12px;
-  }
   .mission-stamp {
     bottom: 64px;
   }
@@ -2377,9 +2258,6 @@ body:has(dialog[open]) {
   }
   .invite-help .btn {
     white-space: normal;
-  }
-  .hero-note {
-    font-size: 0.75rem;
   }
   .form-caption {
     font-size: 0.75rem;
@@ -2412,15 +2290,6 @@ body:has(dialog[open]) {
   .benefit-strip span {
     font-size: 0.8125rem;
   }
-  .hero-note {
-    font-size: 0.6875rem;
-  }
-  .edition-pill {
-    font-size: 0.625rem;
-  }
-  .hero-art .art-label {
-    font-size: 0.5625rem;
-  }
   .mission-stamp {
     right: -4px;
   }
@@ -2443,9 +2312,6 @@ main:focus-visible {
   }
 }
 @media (max-width: 374px) {
-  .page-aside h1 {
-    font-size: 2.6rem;
-  }
   .mission-stamp {
     display: none;
   }
@@ -2480,5 +2346,292 @@ main:focus-visible {
   }
   .result-aside .event-details {
     grid-template-columns: 1fr;
+  }
+}
+/* Responsive composition: shared mobile spacing; desktop rules stay unchanged. */
+@media (max-width: 767px) {
+  .nav-bar {
+    @apply min-h-16 gap-3; }
+  .brand {
+    @apply min-h-11; }
+  .brand-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+  }
+  .home-hero {
+    min-height: 0;
+    padding: 20px 0 28px;
+    gap: 12px;
+  }
+  .hero-copy {
+    padding: 0;
+  }
+  .edition-pill {
+    padding: 5px 10px;
+    margin-bottom: 14px;
+    gap: 6px;
+    font-size: 0.75rem;
+  }
+  .edition-caption, .pill-divider {
+    display: none;
+  }
+  .home-hero h1 {
+    font-size: clamp(2.25rem, 10vw, 2.5rem);
+    line-height: 1.12;
+    margin-bottom: 14px;
+  }
+  .hero-description {
+    font-size: 0.9375rem;
+    line-height: 1.65;
+    margin-bottom: 0;
+  }
+  .hero-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 12px;
+    margin-top: 16px;
+  }
+  .hero-actions .btn {
+    min-height: 48px;
+    width: auto;
+    padding: 10px 16px;
+    font-size: 0.875rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+    gap: 8px;
+  }
+  .hero-actions .text-link {
+    font-size: 0.8125rem;
+    white-space: nowrap;
+  }
+  .hero-note {
+    align-items: center;
+    gap: 6px;
+    margin: 12px 0 0;
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+  .hero-art {
+    max-width: 320px;
+    padding-top: 18px;
+    padding-bottom: 22px;
+  }
+  .mascot {
+    max-width: 320px;
+  }
+  .hero-art .art-label {
+    font-size: 0.5625rem;
+    letter-spacing: 0.18em;
+  }
+  .handwritten {
+    font-size: 1rem;
+  }
+  .btn {
+    min-height: 44px;
+    padding: 10px 12px;
+    gap: 8px;
+    font-size: 0.875rem;
+  }
+  .btn-lg {
+    min-height: 48px;
+    padding: 12px 16px;
+    font-size: 0.875rem;
+  }
+  .btn-sm {
+    min-height: 44px;
+    padding: 10px 12px;
+  }
+  .page-section {
+    padding-top: 24px;
+    padding-bottom: 40px;
+  }
+  .create-layout {
+    gap: 20px;
+  }
+  .page-aside .back-link {
+    margin-bottom: 12px;
+  }
+  .back-link {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .page-aside h1 {
+    font-size: clamp(2rem, 9vw, 2.5rem);
+    margin-bottom: 12px;
+  }
+  .page-aside .eyebrow {
+    margin-bottom: 12px;
+  }
+  .page-aside > p {
+    margin-bottom: 0;
+    line-height: 1.65;
+  }
+  .card, .form-card {
+    padding: 20px 16px;
+  }
+  .form-heading {
+    margin-bottom: 20px;
+  }
+  .field {
+    margin-bottom: 16px;
+  }
+  .password-section {
+    padding-top: 20px;
+  }
+  .form-caption {
+    align-items: flex-start;
+  }
+  .center-heading {
+    margin-bottom: 20px;
+  }
+  .center-heading h1, .login-page .center-heading h1 {
+    font-size: clamp(2rem, 9vw, 2.5rem);
+    margin-bottom: 12px;
+  }
+  .center-heading > .round-icon, .center-heading > .success-emblem {
+    width: 56px;
+    height: 56px;
+    margin-bottom: 16px;
+  }
+  .event-intro h1 {
+    font-size: clamp(2rem, 9vw, 2.5rem);
+    margin-bottom: 16px;
+  }
+  .event-details {
+    gap: 16px;
+    margin: 20px 0;
+  }
+  .dashboard-topline {
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .dashboard-topline .eyebrow {
+    padding-top: 0;
+  }
+  .dashboard-topline .text-button {
+    min-height: 44px;
+  }
+  .dashboard-title {
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .dashboard-title h1 {
+    font-size: clamp(2rem, 8.5vw, 2.5rem);
+    margin: 12px 0;
+  }
+  .dashboard-main > .card {
+    padding: 20px 16px;
+  }
+  .card-heading {
+    flex-wrap: wrap;
+  }
+  .card-heading h2 {
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  .card-heading > .btn {
+    padding: 10px 12px;
+  }
+  .participant-actions .icon-button {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+  }
+  .restriction-list p {
+    min-width: 0;
+  }
+  .notice {
+    padding: 12px;
+  }
+  .notice > span, .gift-suggestions > div {
+    min-width: 0;
+  }
+  .result-page {
+    padding-top: 24px;
+  }
+  .result-heading {
+    margin-bottom: 24px;
+  }
+  .result-heading h1 {
+    font-size: clamp(2rem, 9vw, 2.5rem);
+  }
+  .secret-stage {
+    padding: 20px 16px;
+  }
+  .secret-stage app-gift {
+    max-width: 280px;
+  }
+  .secret-caption {
+    align-items: flex-start;
+  }
+  dialog {
+    padding: 20px 16px;
+    max-height: calc(100dvh - 24px);
+  }
+  .dialog-header {
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .dialog-header h2 {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .dialog-actions {
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .dialog-actions .btn {
+    @apply w-full min-w-0 flex-none; }
+  .error-page {
+    padding-top: 32px;
+    padding-bottom: 32px;
+  }
+  .error-page h1 {
+    font-size: clamp(2rem, 9vw, 2.5rem);
+  }
+}
+@media (max-width: 1024px) {
+  .participant-actions .icon-button {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+  }
+  .footer-brand {
+    min-height: 44px;
+  }
+  .link-input, .private-access input, .restriction-form select {
+    font-size: 1rem;
+  }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .home-hero h1 {
+    font-size: clamp(2.75rem, 5.6vw, 3.5rem);
+  }
+  .hero-actions {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .hero-actions .btn, .hero-actions .text-link {
+    white-space: nowrap;
+  }
+}
+@media (max-width: 339px) {
+  .hero-actions {
+    flex-direction: column;
+  }
+  .hero-actions .btn {
+    width: 100%;
+  }
+}
+@media (max-width: 767px) and (max-height: 600px) {
+  .home-hero {
+    padding-top: 16px;
+  }
+  .hero-art {
+    max-width: 260px;
   }
 }
