@@ -50,6 +50,10 @@ export interface AuthResponse {
   user: User;
   expiresAt: string;
 }
+export interface ProfileInput {
+  name: string;
+  email: string;
+}
 export interface LoginInput {
   email: string;
   password: string;

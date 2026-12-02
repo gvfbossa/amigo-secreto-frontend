@@ -2,6 +2,8 @@ import { Component, DestroyRef, OnDestroy, OnInit, signal } from '@angular/core'
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AuthService } from '../../core/services/auth.service';
+import { ParticipantSettingsComponent } from './participant-settings.component';
 import { ApiService } from '../../core/services/api.service';
 import { IndividualResult } from '../../core/models/api.models';
 import { errorMessage } from '../../shared/utils/errors';
@@ -15,6 +17,7 @@ import { EventDetailsComponent } from '../../shared/components/event-details.com
   selector: 'app-result',
   standalone: true,
   imports: [
+    ParticipantSettingsComponent,
     RouterLink,
     IconComponent,
     NoticeComponent,
@@ -36,6 +39,7 @@ export class ResultComponent implements OnInit, OnDestroy {
     private api: ApiService,
     route: ActivatedRoute,
     private destroyRef: DestroyRef,
+    readonly auth: AuthService,
   ) {
     this.id = route.snapshot.paramMap.get('groupId') ?? '';
   }

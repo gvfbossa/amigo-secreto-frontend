@@ -9,12 +9,22 @@
     <app-notice [message]="error()" /><app-notice [message]="success()" kind="success" />
     @if (group(); as g) {
       <div class="dashboard-title">
-        <div>
-          <span class="status-badge" [class.drawn]="!isOpen">{{
-            isOpen ? 'Inscrições abertas' : 'Sorteio realizado'
-          }}</span>
-          <h1>{{ g.name }}</h1>
-          <p>Você prepara o encontro. A gente guarda os segredos.</p>
+        <div class="dashboard-title-content">
+          <div>
+            <span class="status-badge" [class.drawn]="!isOpen">{{
+              isOpen ? 'Inscrições abertas' : 'Sorteio realizado'
+            }}</span>
+            <h1>{{ g.name }}</h1>
+            <p>Você prepara o encontro. A gente guarda os segredos.</p>
+          </div>
+          <img
+            class="area-mascot"
+            src="/themes/christmas/noel-agent.svg"
+            width="112"
+            height="114"
+            alt=""
+            aria-hidden="true"
+          />
         </div>
         <button appButton class="btn btn-secondary btn-sm" [disabled]="busy()" (click)="load()">
           <app-icon name="refresh" [size]="17" />Atualizar dados

@@ -3,9 +3,21 @@
     <app-loading />
   } @else if (result(); as r) {
     <div class="result-heading">
+      <div class="participant-welcome">
+        <p class="participant-greeting">Olá, {{ auth.state.user()?.name }}!</p>
+        <img
+          class="area-mascot"
+          src="/themes/christmas/noel-agent.svg"
+          width="112"
+          height="114"
+          alt=""
+          aria-hidden="true"
+        />
+      </div>
       <span class="eyebrow">Uma tradição, mil surpresas</span>
       <h1>{{ r.event.name }}</h1>
       <p>A magia está nos pequenos segredos.</p>
+      <app-participant-settings [groupId]="id" />
     </div>
     <div class="result-layout">
       <div class="secret-stage">

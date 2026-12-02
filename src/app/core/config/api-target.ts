@@ -35,7 +35,7 @@ export function trustedApiPath(value: string, configured: string, origin: string
     )
       return suffix;
     if (!match || !UUID_PATTERN.test(match[1])) return null;
-    return /^(|\/participants|\/result|\/admin(?:\/(?:participants(?:\/[1-9]\d*)?|restrictions(?:\/[1-9]\d*)?|draw))?)$/.test(
+    return /^(|\/participants(?:\/me)?|\/result|\/admin(?:\/(?:participants(?:\/[1-9]\d*)?|restrictions(?:\/[1-9]\d*)?|draw))?)$/.test(
       match[2],
     )
       ? suffix

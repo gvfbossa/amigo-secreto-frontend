@@ -2,7 +2,7 @@ import { Inject, Injectable, OnDestroy } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom, timeout } from 'rxjs';
 import { API_URL } from '../config/api-target';
-import { AuthResponse, LoginInput, RegisterInput } from '../models/api.models';
+import { AuthResponse, LoginInput, RegisterInput, ProfileInput } from '../models/api.models';
 import { SessionStateService } from './session-state.service';
 @Injectable({ providedIn: 'root' })
 export class AuthService implements OnDestroy {
@@ -54,6 +54,18 @@ export class AuthService implements OnDestroy {
   }
   register(input: RegisterInput): Promise<AuthResponse> {
     return firstValueFrom(this.http.post<AuthResponse>(this.base + '/auth/register', input));
+  }
+  async updateProfile(input: ProfileInput): Promise<AuthResponse> {
+    const revision = this.state.revision();
+    const response = await firstValueFrom(
+      this.http.put<AuthResponse>(this.base + '/auth/me', input),
+    );
+    if (revision !== this.state.revision() || response.user.id !== this.state.user()?.id)
+      throw new HttpErrorResponse({ status: 409, error: { code: 'SESSION_CHANGED' } });
+    // Older in-flight /me responses must not overwrite a freshly saved profile.
+    this.state.revision.update((value) => value + 1);
+    this.state.accept(response);
+    return response;
   }
   async logout(): Promise<void> {
     await firstValueFrom(this.http.post<void>(this.base + '/auth/logout', null));

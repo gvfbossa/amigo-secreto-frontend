@@ -29,6 +29,12 @@ export class ApiService {
   join(id: string, input: ParticipantInput) {
     return this.http.post<Participant>(`${this.group(id)}/participants`, input);
   }
+  myParticipation(id: string) {
+    return this.http.get<Participant>(`${this.group(id)}/participants/me`);
+  }
+  updateMyParticipation(id: string, input: ParticipantInput) {
+    return this.http.put<Participant>(`${this.group(id)}/participants/me`, input);
+  }
   adminGroup(id: string) {
     return this.http.get<Group>(`${this.group(id)}/admin`);
   }

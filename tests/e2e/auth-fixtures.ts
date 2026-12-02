@@ -43,6 +43,7 @@ export const fixturePeople: Participant[] = [
 export async function mockApi(page: Page, authenticated = true) {
   const state = {
     authenticated,
+    identity: { ...identity, user: { ...identity.user } },
     member: false,
     owner: true,
     empty: false,
@@ -86,9 +87,9 @@ export async function mockApi(page: Page, authenticated = true) {
     } else if (path === '/auth/csrf') {
       state.bootstraps++;
       result = { headerName: 'X-CSRF-TOKEN', token: state.csrf };
-    } else if (path === '/auth/me') {
+    } else if (path === '/auth/me' && method === 'GET') {
       status = state.authenticated ? 200 : 401;
-      result = state.authenticated ? identity : { code: 'UNAUTHORIZED' };
+      result = state.authenticated ? state.identity : { code: 'UNAUTHORIZED' };
     } else if (state.nextCode) {
       const code = state.nextCode;
       state.nextCode = '';
@@ -122,6 +123,28 @@ export async function mockApi(page: Page, authenticated = true) {
     } else if (!state.authenticated) {
       status = 401;
       result = { code: 'UNAUTHORIZED' };
+    } else if (path === '/auth/me' && method === 'PUT') {
+      state.identity = {
+        ...state.identity,
+        user: {
+          ...state.identity.user,
+          name: String(body?.['name']).trim(),
+          email: String(body?.['email']).trim().toLowerCase(),
+        },
+      };
+      result = state.identity;
+    } else if (path === '/groups/' + groupId + '/participants/me') {
+      if (!state.member) {
+        status = 403;
+        result = { code: 'NOT_PARTICIPATING' };
+      } else {
+        if (method === 'PUT')
+          state.people = [
+            { ...state.people[0], giftSuggestions: body?.['giftSuggestions'] as string | null },
+            ...state.people.slice(1),
+          ];
+        result = { ...state.people[0], name: state.identity.user.name };
+      }
     } else if (path === '/me/groups')
       result = {
         administered: state.empty || !state.owner ? [] : [state.group],

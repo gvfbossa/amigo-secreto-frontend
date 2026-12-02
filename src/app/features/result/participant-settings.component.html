@@ -1,0 +1,109 @@
+<div class="participant-tools">
+  <div class="button-row">
+    <button
+      class="btn btn-secondary btn-sm"
+      type="button"
+      [disabled]="busy()"
+      (click)="open('profile')"
+    >
+      Meus dados
+    </button>
+    <button
+      class="btn btn-secondary btn-sm"
+      type="button"
+      [disabled]="busy() || loading() || !participant()"
+      (click)="open('suggestions')"
+    >
+      {{ loading() ? 'Carregando sugestões…' : 'Minhas sugestões' }}
+    </button>
+  </div>
+  <app-notice [message]="success()" kind="success" />
+  <app-notice [message]="error()" />
+  @if (error()) {
+    <button class="text-button" type="button" (click)="load()" [disabled]="loading() || busy()">
+      Tentar carregar sugestões
+    </button>
+  }
+</div>
+@if (dialog(); as kind) {
+  <app-modal
+    [title]="kind === 'profile' ? 'Meus dados' : 'Minhas sugestões de presentes'"
+    [busy]="busy()"
+    (closed)="close()"
+  >
+    <app-notice [message]="modalError()" />
+    @if (kind === 'profile') {
+      <p class="small muted">Seu nome e e-mail valem para todos os seus grupos.</p>
+      <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" novalidate>
+        <fieldset [disabled]="busy()">
+          <div class="field">
+            <label for="profile-name">Nome <span>*</span></label>
+            <input
+              id="profile-name"
+              formControlName="name"
+              maxlength="100"
+              autocomplete="name"
+              aria-describedby="profile-name-error"
+              [attr.aria-invalid]="
+                profileForm.controls.name.touched && profileForm.controls.name.invalid
+              "
+            />
+            <app-field-error id="profile-name-error" [control]="profileForm.controls.name" />
+          </div>
+          <div class="field">
+            <label for="profile-email">E-mail <span>*</span></label>
+            <input
+              id="profile-email"
+              formControlName="email"
+              type="email"
+              inputmode="email"
+              maxlength="254"
+              autocomplete="email"
+              autocapitalize="none"
+              spellcheck="false"
+              aria-describedby="profile-email-error"
+              [attr.aria-invalid]="
+                profileForm.controls.email.touched && profileForm.controls.email.invalid
+              "
+            />
+            <app-field-error id="profile-email-error" [control]="profileForm.controls.email" />
+          </div>
+        </fieldset>
+        <div class="dialog-actions">
+          <button class="btn btn-secondary" type="button" [disabled]="busy()" (click)="close()">
+            Cancelar
+          </button>
+          <button class="btn btn-primary" type="submit" [disabled]="busy() || profileForm.invalid">
+            {{ busy() ? 'Salvando…' : 'Salvar meus dados' }}
+          </button>
+        </div>
+      </form>
+    } @else {
+      <form [formGroup]="suggestionsForm" (ngSubmit)="saveSuggestions()" novalidate>
+        <fieldset [disabled]="busy()"><app-participant-fields [form]="suggestionsForm" /></fieldset>
+        <div class="dialog-actions participant-settings-actions">
+          <button class="btn btn-secondary" type="button" [disabled]="busy()" (click)="close()">
+            Cancelar
+          </button>
+          @if (participant()?.giftSuggestions) {
+            <button
+              class="text-button"
+              type="button"
+              [disabled]="busy()"
+              (click)="saveSuggestions(true)"
+            >
+              Remover sugestões
+            </button>
+          }
+          <button
+            class="btn btn-primary"
+            type="submit"
+            [disabled]="busy() || suggestionsForm.invalid"
+          >
+            {{ busy() ? 'Salvando…' : 'Salvar sugestões' }}
+          </button>
+        </div>
+      </form>
+    }
+  </app-modal>
+}

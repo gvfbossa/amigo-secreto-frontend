@@ -2,6 +2,8 @@ import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/route
 import { TestBed } from '@angular/core/testing';
 import { HttpErrorResponse } from '@angular/common/http';
 import { of, Subject, throwError } from 'rxjs';
+import { AuthService } from '../../core/services/auth.service';
+import { SessionStateService } from '../../core/services/session-state.service';
 import { ResultComponent } from './result.component';
 import { ApiService } from '../../core/services/api.service';
 import { Group, IndividualResult } from '../../core/models/api.models';
@@ -23,12 +25,21 @@ const group: Group = {
 describe('Área individual', () => {
   let api: jasmine.SpyObj<ApiService>;
   beforeEach(() => {
-    api = jasmine.createSpyObj<ApiService>('ApiService', ['result']);
+    api = jasmine.createSpyObj<ApiService>('ApiService', ['result', 'myParticipation']);
+    api.myParticipation.and.returnValue(
+      of({ id: 1, name: 'Ana', giftSuggestions: null, createdAt: group.createdAt }),
+    );
+    const state = new SessionStateService();
+    state.accept({
+      user: { id: 'user', name: 'Ana', email: 'ana@example.test', createdAt: group.createdAt },
+      expiresAt: '2100-01-01T00:00:00Z',
+    });
     TestBed.configureTestingModule({
       imports: [ResultComponent],
       providers: [
         provideRouter([]),
         { provide: ApiService, useValue: api },
+        { provide: AuthService, useValue: { state } },
         {
           provide: ActivatedRoute,
           useValue: { snapshot: { paramMap: convertToParamMap({ groupId: group.id }) } },

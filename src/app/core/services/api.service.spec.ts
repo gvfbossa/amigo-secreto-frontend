@@ -15,7 +15,7 @@ describe('Contratos de grupo por conta', () => {
     http = TestBed.inject(HttpTestingController);
   });
   afterEach(() => http.verify());
-  it('usa somente os 13 caminhos/métodos de domínio atuais sem autenticação no corpo', () => {
+  it('usa somente os 15 caminhos/métodos de domínio atuais sem autenticação no corpo', () => {
     const event = {
       name: 'Natal',
       eventDate: '2100-12-25',
@@ -40,6 +40,13 @@ describe('Contratos de grupo por conta', () => {
         { giftSuggestions: null },
       ],
       [() => api.mine(), '/me/groups', 'GET', null],
+      [() => api.myParticipation(id), '/groups/' + id + '/participants/me', 'GET', null],
+      [
+        () => api.updateMyParticipation(id, { giftSuggestions: null }),
+        '/groups/' + id + '/participants/me',
+        'PUT',
+        { giftSuggestions: null },
+      ],
       [() => api.adminGroup(id), '/groups/' + id + '/admin', 'GET', null],
       [() => api.update(id, event), '/groups/' + id + '/admin', 'PUT', event],
       [() => api.participants(id), '/groups/' + id + '/admin/participants', 'GET', null],
