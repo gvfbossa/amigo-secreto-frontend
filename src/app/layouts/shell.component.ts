@@ -82,6 +82,7 @@ import { IconComponent } from '../shared/components/icon.component';
       rel="noopener noreferrer"
     >
       Bossa Web Solutions
+      <span aria-hidden="true">↗</span>
     </a>
   </div>
 

@@ -2789,10 +2789,20 @@ main:focus-visible {
 }
 
 .footer-company-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   color: #e8c478;
   font-size: 1.25rem;
   font-weight: 600;
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 1px;
+  transition: color 0.2s;
+}
+
+.footer-company-name span {
+  font-size: 0.875rem;
 }
 
 .footer-company-name:hover {
